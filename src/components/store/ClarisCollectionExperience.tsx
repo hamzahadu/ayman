@@ -22,6 +22,30 @@ interface ClarisCollectionExperienceProps {
 
 const ITEMS_PER_PAGE = 24;
 
+function ZelligeWhiteBackdrop() {
+  return (
+    <div
+      className="pointer-events-none absolute inset-0 z-0 opacity-[0.16] text-[#C89D54]"
+      aria-hidden="true"
+    >
+      <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="zellige-lattice" width="96" height="96" patternUnits="userSpaceOnUse">
+            <g fill="none" stroke="currentColor" strokeWidth="0.75">
+              <polygon points="48,8 59,37 88,48 59,59 48,88 37,59 8,48 37,37" />
+              <rect x="24" y="24" width="48" height="48" transform="rotate(45 48 48)" />
+              <rect x="24" y="24" width="48" height="48" />
+              <circle cx="48" cy="48" r="6" />
+              <path d="M0,0 L24,24 M96,0 L72,24 M0,96 L24,72 M96,96 L72,72" />
+            </g>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#zellige-lattice)" />
+      </svg>
+    </div>
+  );
+}
+
 type SortValue =
   | "manual"
   | "most-relevant"
@@ -980,8 +1004,9 @@ export function ClarisCollectionExperience({
       {/* =====================================================================
           2. IMAGE 2 REPLACEMENT: ANIMATED LUXURY CATEGORIES SHOWCASE (IMAGE + TEXT)
          ===================================================================== */}
-      <section className="bg-[#ffffff] text-[#000202] py-[clamp(52px,6.5vw,92px)] px-5 lg:px-12">
-        <div className="max-w-[1900px] mx-auto">
+      <section className="relative bg-[#ffffff] text-[#000202] py-[clamp(52px,6.5vw,92px)] px-5 lg:px-12 overflow-hidden">
+        <ZelligeWhiteBackdrop />
+        <div className="relative z-10 max-w-[1900px] mx-auto">
           {/* Top Editorial Header Row */}
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 sm:mb-12">
             <motion.div
@@ -1146,7 +1171,9 @@ export function ClarisCollectionExperience({
       {/* =====================================================================
           3. EXACT CLARIS FACETS TOPBAR + MORPHING "Sort by:" WIDGET + 4-COL GRID
          ===================================================================== */}
-      <div ref={gridTopRef} className="pt-2 pb-20 max-w-[1900px] mx-auto px-5 lg:px-12">
+      <div ref={gridTopRef} className="relative overflow-hidden">
+        <ZelligeWhiteBackdrop />
+        <div className="relative z-10 pt-2 pb-20 max-w-[1900px] mx-auto px-5 lg:px-12">
         <div className="border-t border-[#000000] border-b border-black/12 py-[16px] mb-[clamp(24px,4vw,48px)] flex flex-wrap items-center justify-between gap-4 relative z-20">
           <div className="flex items-center gap-5">
             <button
@@ -1395,6 +1422,7 @@ export function ClarisCollectionExperience({
             )}
           </div>
         </div>
+        </div>
       </div>
 
       {/* =====================================================================
@@ -1471,9 +1499,10 @@ export function ClarisCollectionExperience({
          ===================================================================== */}
       <section
         id="about-questions"
-        className="bg-[#ffffff] text-[#000202] py-[clamp(64px,8vw,120px)] px-[clamp(20px,4vw,56px)]"
+        className="relative overflow-hidden bg-[#ffffff] text-[#000202] py-[clamp(64px,8vw,120px)] px-[clamp(20px,4vw,56px)]"
       >
-        <div className="max-w-[1440px] mx-auto">
+        <ZelligeWhiteBackdrop />
+        <div className="relative z-10 max-w-[1440px] mx-auto">
           <header className="border-t border-[#000000] pt-[24px] mb-[24px]">
             <div className="text-[11px] font-medium tracking-[0.18em] uppercase text-[#000202]/55">
               {t.faqEyebrow}
