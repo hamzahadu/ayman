@@ -1426,76 +1426,7 @@ export function ClarisCollectionExperience({
       </div>
 
       {/* =====================================================================
-          4. EXACT CLARIS "FOR THE TRADE / SPECIFY" SECTION (.terra-spec)
-         ===================================================================== */}
-      <section
-        id="for-the-trade"
-        className="bg-[#f4f3f0] text-[#000202] border-y border-[#e4e2dc] py-[clamp(64px,8vw,120px)] px-[clamp(20px,4vw,56px)]"
-      >
-        <div className="max-w-[1440px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-[clamp(32px,6vw,80px)] items-center">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{ duration: 0.55, ease: [0.3, 1, 0.3, 1] }}
-          >
-            <div className="text-[11px] font-medium tracking-[0.18em] uppercase text-[#7a5f3e]">
-              {t.tradeEyebrow}
-            </div>
-
-            <h2 className="font-editorial font-normal text-[clamp(28px,4vw,52px)] leading-[1.04] text-[#000202] mt-[14px] mb-0 max-w-[16ch]">
-              {t.tradeTitle}
-            </h2>
-
-            <div className="text-[17px] leading-[1.65] font-light text-[#000202]/78 my-[20px] mb-[28px] max-w-[46ch]">
-              <p>{t.tradeBody}</p>
-            </div>
-
-            <div className="flex flex-wrap gap-[14px]">
-              <button
-                type="button"
-                onClick={() => openQuoteModal(t.reqQuoteBtn)}
-                className="inline-flex items-center gap-2 uppercase tracking-[0.16em] text-[11px] font-medium px-[26px] py-[16px] bg-[#000202] text-white border border-[#000202] hover:opacity-86 transition-opacity cursor-pointer"
-              >
-                <span>{t.reqQuoteBtn}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => openQuoteModal(t.tradeBtn)}
-                className="inline-flex items-center gap-2 uppercase tracking-[0.16em] text-[11px] font-medium px-[26px] py-[16px] bg-transparent text-[#000202] border border-[#000202] hover:bg-[#000202] hover:text-[#f4f3f0] transition-colors duration-200 cursor-pointer"
-              >
-                <span>{t.tradeBtn}</span>
-              </button>
-            </div>
-          </motion.div>
-
-          <motion.ul
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{ duration: 0.55, delay: 0.1, ease: [0.3, 1, 0.3, 1] }}
-            className="list-none m-0 p-0"
-          >
-            {t.tradeSpecs.map((row, idx, arr) => (
-              <li
-                key={idx}
-                className={`flex items-start gap-[14px] py-[14px] text-[14px] leading-[1.5] text-[#000202]/85 ${
-                  idx < arr.length - 1 ? "border-b border-[#e4e2dc]" : ""
-                }`}
-              >
-                <span className="w-[8px] h-[1px] bg-[#7a5f3e] shrink-0 mt-[11px]" />
-                <p className="m-0">
-                  <strong className="font-medium text-[#000202]">{row.bold}</strong> {row.rest}
-                </p>
-              </li>
-            ))}
-          </motion.ul>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          5. EXACT CLARIS "QUESTIONS / About LED mirrors." FAQ (.terra-faq)
+          4. EXACT CLARIS "QUESTIONS / About LED mirrors." FAQ (.terra-faq)
          ===================================================================== */}
       <section
         id="about-questions"
@@ -1553,76 +1484,7 @@ export function ClarisCollectionExperience({
       </section>
 
       {/* =====================================================================
-          6. EXACT CLARIS DARK CHARCOAL "THE COLLECTIONS" TILES (.cct-tiles)
-         ===================================================================== */}
-      <section
-        id="the-collections"
-        className="bg-[#1a1917] py-[48px] px-[20px] md:py-[60px] md:px-[32px] lg:py-[80px] lg:px-[60px]"
-      >
-        <div className="max-w-[1320px] mx-auto">
-          <div className="mb-[40px]">
-            <span className="block text-[10px] tracking-[3px] uppercase font-medium text-[#b8926a] mb-[16px]">
-              {t.tilesEyebrow}
-            </span>
-            <h2 className="font-editorial font-normal text-[clamp(28px,3vw,52px)] leading-[1.06] tracking-[-0.03em] text-white m-0">
-              {t.tilesTitle}
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[16px]">
-            {displayCollectionTiles.map((tile) => (
-              <Link
-                key={tile.slug}
-                href={`/collections/${tile.slug}`}
-                className="group relative block overflow-hidden rounded-[6px] aspect-[4/3] sm:aspect-[3/4] bg-[#2a2825]"
-              >
-                <div className="absolute inset-0">
-                  <img
-                    src={tile.image}
-                    alt={tile.name}
-                    loading="lazy"
-                    className="w-full h-full object-cover block transition-transform duration-500 ease-out group-hover:scale-105"
-                  />
-                </div>
-
-                <div
-                  className="absolute inset-0"
-                  style={{
-                    background: "linear-gradient(to bottom, transparent 35%, rgba(0,0,0,0.55) 100%)",
-                  }}
-                />
-
-                <div className="absolute bottom-0 inset-x-0 p-[28px] pb-[32px] text-start">
-                  <span className="block text-[9px] tracking-[2px] uppercase font-medium text-white/60 mb-[8px]">
-                    {tile.tagline}
-                  </span>
-                  <h3 className="font-editorial font-normal text-[clamp(18px,1.6vw,24px)] tracking-[-0.02em] leading-[1.15] text-white m-0 mb-[8px]">
-                    {tile.name}
-                  </h3>
-                  <span className="block text-[11px] text-white/50 mb-[16px]">
-                    {tile.countText}
-                  </span>
-                  <span className="inline-flex items-center gap-[6px] group-hover:gap-[10px] text-[10px] tracking-[2px] uppercase font-medium text-white/70 group-hover:text-white transition-all duration-200">
-                    <span>{t.explore}</span>
-                    <svg
-                      viewBox="0 0 24 24"
-                      className={`w-[14px] h-[14px] stroke-current stroke-[1.5] fill-none ${
-                        locale === "ar" ? "rotate-180" : ""
-                      }`}
-                    >
-                      <line x1="5" y1="12" x2="19" y2="12" />
-                      <polyline points="12 5 19 12 12 19" />
-                    </svg>
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          7. EXACT CLARIS .claris-qp (#FBF7EE) QUOTATION & TRADE MODAL
+          5. EXACT CLARIS .claris-qp (#FBF7EE) QUOTATION & TRADE MODAL
          ===================================================================== */}
       <AnimatePresence>
         {quoteModalOpen && (

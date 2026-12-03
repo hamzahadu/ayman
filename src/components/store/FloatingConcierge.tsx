@@ -1,47 +1,45 @@
 "use client";
 
 import React from "react";
-import { MessageSquare } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
+import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 export function FloatingConcierge() {
-  const { settings, locale, itemCount, setCartOpen } = useStore();
+  const { settings, locale } = useStore();
 
   const url = buildWhatsAppUrl(
     settings.whatsappNumber,
     locale === "ar"
-      ? `مرحباً ${settings.ownerName} وفريق ${settings.storeName}!`
+      ? `مرحباً فريق ${settings.storeName}! لدي سؤال بخصوص مرايا LED.`
       : locale === "en"
-        ? `Hello ${settings.ownerName} & ${settings.storeName} Concierge!`
-        : `Bonjour ${settings.ownerName} & la conciergerie ${settings.storeName} !`
+        ? `Hello ${settings.storeName} team! I have a question about your LED mirrors.`
+        : `Bonjour l'équipe ${settings.storeName} ! J'ai une question concernant vos miroirs LED.`
   );
 
-  if (itemCount > 0) {
-    return (
-      <button
-        type="button"
-        onClick={() => setCartOpen(true)}
-        aria-label="WhatsApp Concierge Bag"
-        className="fixed bottom-5 end-5 z-30 w-11 h-11 rounded-full bg-[#0B0B0B] hover:bg-[#1F8E54] text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer border border-white/15"
-      >
-        <MessageSquare className="w-5 h-5" strokeWidth={1.7} />
-        <span className="absolute -top-1 -end-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#9A8464] text-white text-[9.5px] font-bold flex items-center justify-center">
-          {itemCount}
-        </span>
-      </button>
-    );
-  }
+  const label =
+    locale === "ar"
+      ? "اسأل عبر واتساب"
+      : locale === "en"
+        ? "Ask on WhatsApp"
+        : "Question WhatsApp";
 
   return (
     <a
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="WhatsApp Concierge"
-      className="fixed bottom-5 end-5 z-30 w-11 h-11 rounded-full bg-[#0B0B0B] hover:bg-[#222222] text-white shadow-lg flex items-center justify-center transition-colors border border-white/15"
+      aria-label={label}
+      title={label}
+      className="fixed bottom-5 end-5 z-40 group flex items-center gap-2.5 h-12 px-3.5 sm:px-4 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white shadow-[0_10px_28px_rgba(37,211,102,0.38)] hover:scale-105 active:scale-95 transition-all duration-200"
     >
-      <MessageSquare className="w-5 h-5" strokeWidth={1.7} />
+      <span className="relative flex items-center justify-center">
+        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-35" />
+        <WhatsAppIcon className="w-6 h-6 relative" />
+      </span>
+      <span className="hidden sm:inline text-[11px] font-semibold uppercase tracking-[0.12em]">
+        {label}
+      </span>
     </a>
   );
 }

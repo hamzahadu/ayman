@@ -359,9 +359,9 @@ export function ProductCard({
                 {cardText.customBadge}
               </button>
             ) : (
-              <span className="text-[13.5px] font-medium leading-[1.2] text-[#000202] whitespace-nowrap">
+              <span className="inline-flex items-baseline px-2.5 py-1 rounded-[4px] bg-[#000202] text-white text-[13.5px] sm:text-[14px] font-semibold leading-none tracking-[0.02em] whitespace-nowrap shadow-[0_2px_6px_rgba(0,0,0,0.12)]">
                 {hasFromPrefix && (
-                  <small className="text-[11.5px] font-normal me-1.5 opacity-75">
+                  <small className="text-[10.5px] font-normal me-1.5 opacity-80">
                     {cardText.from}
                   </small>
                 )}
