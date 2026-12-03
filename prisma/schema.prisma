@@ -1,0 +1,156 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id                String    @id @default(cuid())
+  name              String
+  slug              String    @unique
+  description       String    @default("")
+  image             String    @default("")
+  heroImage         String    @default("")
+  subcategoriesJson String    @default("[]")
+  translationsJson  String    @default("{}") // { en?: { name, description, subcategories }, ar?: { name, description, subcategories } }
+  sortOrder         Int       @default(0)
+  isActive          Boolean   @default(true)
+  products          Product[]
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+model Product {
+  id               String           @id @default(cuid())
+  name             String
+  slug             String           @unique
+  brand            String           @default("ATELIER EPIC")
+  sku              String           @unique
+  shortDesc        String           @default("")
+  description      String           @default("")
+  price            Float
+  compareAtPrice   Float?
+  categoryId       String
+  category         Category         @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  subcategory      String           @default("")
+  images           String           @default("[]")
+  materials        String           @default("")
+  dimensions       String           @default("")
+  shippingInfo     String           @default("Livraison Gants Blancs partout au Maroc · 5 à 10 jours ouvrés")
+  warranty         String           @default("Garantie Artisanale & Architecturale 5 Ans")
+  translationsJson String           @default("{}") // { en?: { name, shortDesc, description, materials, shippingInfo, warranty }, ar?: { ... } }
+  stock            Int              @default(10)
+  rating           Float            @default(4.9)
+  reviewCount      Int              @default(14)
+  isFeatured       Boolean          @default(false)
+  isBestSeller     Boolean          @default(false)
+  isNew            Boolean          @default(false)
+  isActive         Boolean          @default(true)
+  variants         ProductVariant[]
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+}
+
+model ProductVariant {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name      String
+  finishHex String  @default("#D6CFC7")
+  size      String  @default("")
+  sku       String  @default("")
+  price     Float?
+  stock     Int     @default(10)
+  image     String  @default("")
+}
+
+model SiteSettings {
+  id                    String   @id @default("default")
+  storeName             String   @default("EPIC")
+  ownerName             String   @default("Ayman")
+  tagline               String   @default("Le Luxe Architectural Sans Effort")
+  logoText              String   @default("EPIC")
+  logoImage             String   @default("")
+  defaultLanguage       String   @default("fr")
+  contactEmail          String   @default("contact@epic.ma")
+  contactPhone          String   @default("+212 6 61 48 92 10")
+  storeAddress          String   @default("Boulevard d'Anfa, Résidence Le Carré d'Or · Casablanca, Maroc")
+  supportHours          String   @default("Lun–Sam 9h30 – 19h30 · Dimanche sur rendez-vous privé")
+  announcementEnabled   Boolean  @default(true)
+  announcementText      String   @default("CONCIERGERIE WHATSAPP OFFERTE · VENTES PRIVÉES JUSQU'À -30% · LIVRAISON GANTS BLANCS PARTOUT AU MAROC")
+  announcementLink      String   @default("/shop")
+  heroEyebrow           String   @default("ÉDITION ARCHITECTURALE MAROC · 2026")
+  heroHeadline          String   @default("Le Luxe Sans Effort")
+  heroSubheadline       String   @default("Sublimez votre intérieur avec du mobilier architectural intemporel, des meubles vasques en bois massif et des luminaires sculpturaux — sélectionnés par Ayman pour les résidences d'exception au Maroc.")
+  heroCtaText           String   @default("Explorer la Collection")
+  heroCtaLink           String   @default("/shop")
+  heroSecondaryCtaText  String   @default("Meubles Vasques & Bain")
+  heroSecondaryCtaLink  String   @default("/collections/bain")
+  heroImage             String   @default("/images/hero-living.jpg")
+  editorialTitle        String   @default("")
+  editorialSubtitle     String   @default("")
+  editorialBody         String   @default("")
+  editorialImage        String   @default("")
+  editorialCtaText      String   @default("")
+  editorialCtaLink      String   @default("/collections/bain")
+  currencyCode          String   @default("MAD")
+  currencySymbol        String   @default("MAD")
+  whatsappNumber        String   @default("212661489210")
+  whatsappGreeting      String   @default("Bonjour Ayman & l'équipe EPIC ! Je souhaite finaliser et confirmer ma sélection depuis votre boutique :")
+  whatsappFooterNote    String   @default("Merci de bien vouloir me confirmer la disponibilité, les délais de livraison au Maroc et les modalités de règlement.")
+  checkoutMode          String   @default("whatsapp")
+  freeShippingThreshold Float    @default(15000)
+  instagramUrl          String   @default("https://instagram.com")
+  pinterestUrl          String   @default("https://pinterest.com")
+  facebookUrl           String   @default("https://facebook.com")
+  tiktokUrl             String   @default("https://tiktok.com")
+  themePreset           String   @default("zellige-gallery-2026")
+  themeColorsJson       String   @default("{}")
+  sectionsJson          String   @default("[]")
+  contentJson           String   @default("{}")
+  adminEmail            String   @default("ayman@epic.ma")
+  adminPasswordHash     String   @default("")
+  updatedAt             DateTime @updatedAt
+}
+
+model WhatsAppOrder {
+  id              String   @id @default(cuid())
+  orderNumber     String   @unique
+  customerName    String   @default("")
+  customerPhone   String   @default("")
+  customerCity    String   @default("")
+  customerAddress String   @default("")
+  notes           String   @default("")
+  itemsJson       String   @default("[]")
+  subtotal        Float    @default(0)
+  savings         Float    @default(0)
+  total           Float    @default(0)
+  currencySymbol  String   @default("MAD")
+  status          String   @default("NEW")
+  paymentMethod   String   @default("WHATSAPP_CONCIERGE")
+  paymentStatus   String   @default("PENDING_WHATSAPP")
+  whatsappMessage String   @default("")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+model TradeApplication {
+  id           String   @id @default(cuid())
+  fullName     String
+  company      String
+  email        String
+  phone        String   @default("")
+  role         String   @default("Architecte d'Intérieur")
+  projectNotes String   @default("")
+  status       String   @default("NEW")
+  createdAt    DateTime @default(now())
+}

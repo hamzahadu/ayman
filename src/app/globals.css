@@ -1,0 +1,332 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-jakarta), "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-cormorant), "DM Serif Display", Georgia, serif;
+  --font-arabic: var(--font-cairo), "Cairo", system-ui, sans-serif;
+}
+
+:root {
+  /* Exact Claris Company CSS Variables */
+  --font-heading-family: var(--font-cormorant), "DM Serif Display", Georgia, serif;
+  --font-body-family: var(--font-jakarta), "DM Sans", system-ui, sans-serif;
+
+  --animation-nav: 0.5s cubic-bezier(0.6, 0, 0.4, 1);
+  --animation-primary: 0.5s cubic-bezier(0.3, 1, 0.3, 1);
+  --animation-smooth: 0.7s cubic-bezier(0.7, 0, 0.3, 1);
+  --animation-fast: 0.3s cubic-bezier(0.7, 0, 0.3, 1);
+  --animation-short: 0.2s cubic-bezier(0.7, 0, 0.3, 1);
+
+  --claris-rule: rgba(0, 0, 0, 0.12);
+  --claris-fg: #101820;
+  --claris-muted: #888b8d;
+  --claris-vendor: #3a4d5c;
+  --claris-card-bg: #f4f3f0;
+  --claris-price: #000202;
+  --claris-bronze: #7a5f3e;
+
+  --theme-bg: #FFFFFF;
+  --theme-surface: #FFFFFF;
+  --theme-muted: #F4F3F0;
+  --theme-border: #E4E2DC;
+  --theme-text: #000202;
+  --theme-text-muted: #888B8D;
+  --theme-accent: #7A5F3E;
+  --theme-accent-text: #FFFFFF;
+  --theme-btn-bg: #000202;
+  --theme-btn-text: #FFFFFF;
+  --theme-header-bg: #000000;
+  --theme-footer-bg: #1F1F1F;
+  --theme-footer-text: #FFFFFF;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--theme-bg);
+  color: var(--theme-text);
+}
+
+body {
+  background-color: var(--theme-bg);
+  color: var(--theme-text);
+  font-family: var(--font-body-family);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+html[dir="rtl"] body {
+  font-family: var(--font-arabic);
+}
+
+.font-editorial {
+  font-family: var(--font-heading-family);
+}
+
+html[dir="rtl"] .font-editorial {
+  font-family: var(--font-arabic);
+  letter-spacing: 0 !important;
+}
+
+/* Dynamic Theme Utility Classes */
+.th-bg { background-color: var(--theme-bg); }
+.th-surface { background-color: var(--theme-surface); }
+.th-muted { background-color: var(--theme-muted); }
+.th-border { border-color: var(--theme-border); }
+.th-text { color: var(--theme-text); }
+.th-text-muted { color: var(--theme-text-muted); }
+.th-accent { color: var(--theme-accent); }
+.th-accent-bg { background-color: var(--theme-accent); color: var(--theme-accent-text); }
+.th-btn { background-color: var(--theme-btn-bg); color: var(--theme-btn-text); }
+.th-header { background-color: var(--theme-header-bg); }
+.th-footer { background-color: var(--theme-footer-bg); color: var(--theme-footer-text); }
+
+/* ==========================================================================
+   EXACT CLARIS SIGNATURE ANIMATIONS
+   ========================================================================== */
+
+/* 1. Claris .reversed-link directional sweep underline */
+.reversed-link {
+  --reversed-link-gap: min(100%, 1.32em);
+  background: linear-gradient(to right, currentColor, currentColor) 100% var(--reversed-link-gap) / 0 1px no-repeat;
+  transition: background-size var(--animation-primary), color 0.25s ease;
+  text-decoration: none;
+}
+.reversed-link:hover {
+  background-position-x: 0%;
+  background-size: 100% 1px;
+}
+
+/* 2. Claris Header Nav Block-Swap Roll (.menu__item + .btn-duplicate) */
+.claris-nav-pill {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 42px;
+  padding-inline: 18px;
+  font-family: var(--font-heading-family);
+  font-size: clamp(0.875rem, 0.748rem + 0.3174vw, 1.0625rem);
+  font-weight: 400;
+  color: #ffffff;
+  cursor: pointer;
+  text-decoration: none;
+}
+.claris-nav-pill .claris-nav-text {
+  display: inline-flex;
+  align-items: center;
+  transition: transform var(--animation-primary), opacity var(--animation-fast);
+  transform: translateY(0) scale(1);
+}
+.claris-nav-pill .claris-nav-dup {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 18px;
+  background-color: #ffffff;
+  color: #000000;
+  transform: translateY(102%) scale(0.65);
+  transition: transform var(--animation-primary);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.claris-nav-pill:hover .claris-nav-text,
+.claris-nav-pill[data-active="true"] .claris-nav-text {
+  opacity: 0;
+  transform: translateY(-22%) scale(0.7);
+}
+.claris-nav-pill:hover .claris-nav-dup,
+.claris-nav-pill[data-active="true"] .claris-nav-dup {
+  transform: translateY(0%) scale(1);
+}
+
+/* 3. Claris Circular Liquid Button Fill (.btn-fill) */
+.claris-hover-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.claris-hover-btn .claris-btn-fill {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  width: 150%;
+  height: 220%;
+  top: -60%;
+  left: -25%;
+  background-color: #171717;
+  transform: translate3d(0, 78%, 0);
+  transition: transform 0.55s cubic-bezier(0.3, 1, 0.3, 1);
+  pointer-events: none;
+}
+.claris-hover-btn:hover .claris-btn-fill {
+  transform: translate3d(0, 0%, 0);
+}
+
+/* 4. Exact Claris FAQ Plus-to-Minus Morph */
+.terra-faq-plus {
+  width: 14px;
+  height: 14px;
+  position: relative;
+  flex: none;
+}
+.terra-faq-plus::before,
+.terra-faq-plus::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+  left: 0;
+  top: 50%;
+  width: 14px;
+  height: 1px;
+  transform: translateY(-50%);
+}
+.terra-faq-plus::after {
+  transform: translateY(-50%) rotate(90deg);
+  transition: transform 220ms ease;
+}
+.terra-faq-plus[data-open="true"]::after {
+  transform: translateY(-50%) rotate(0deg);
+}
+
+/* 5. Exact Claris Modal Entrance */
+@keyframes claris-qp-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-claris-qp {
+  animation: claris-qp-in 0.25s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+/* 6. Exact Claris Product Card Tokens */
+.claris-card {
+  background: #f4f3f0;
+  border: 0;
+  box-shadow: none;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.claris-card-media {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background: #f4f3f0;
+  overflow: hidden;
+  border-start-start-radius: clamp(10px, 1.053vw, 20px);
+  border-start-end-radius: clamp(10px, 1.053vw, 20px);
+}
+.claris-stock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font: 500 10px/1 var(--font-body-family);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+.claris-stock i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.claris-stock--in {
+  color: #2f6f3a;
+}
+.claris-stock--in i {
+  background: #2f6f3a;
+}
+.claris-stock--mto {
+  color: #7a5f3e;
+  align-self: flex-start;
+  padding: 5px 10px 4px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.35);
+}
+.claris-stock--mto i {
+  background: transparent;
+  border: 1px solid currentColor;
+  box-sizing: border-box;
+}
+.claris-stock--quote {
+  color: rgba(0, 0, 0, 0.45);
+}
+.claris-stock--quote i {
+  background: rgba(0, 0, 0, 0.32);
+}
+.claris-badge--custom {
+  display: inline-block;
+  font: 600 10px/1 var(--font-body-family);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: #3a4d5c;
+  padding: 6px 11px 5px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.35);
+  white-space: nowrap;
+}
+.claris-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 10px;
+  font: 500 10px/1.2 var(--font-body-family);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: rgba(0, 0, 0, 0.7);
+}
+.claris-sizes__label {
+  color: #3a4d5c;
+  padding-right: 6px;
+  border-right: 1px solid rgba(0, 0, 0, 0.18);
+  margin-right: 2px;
+}
+.claris-sizes__chip {
+  display: inline-flex;
+  align-items: center;
+  color: #101820;
+  background: rgba(255, 255, 255, 0.55);
+  padding: 5px 8px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 2px;
+  letter-spacing: 0.08em;
+  font-weight: 500;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.claris-sizes__chip:hover {
+  border-color: #101820;
+  background: #ffffff;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #f4f3f0;
+}
+::-webkit-scrollbar-thumb {
+  background: #b8b5ae;
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,329 @@
+"use client";
+
+import React, { useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import { ShoppingCart } from "lucide-react";
+import { ProductDTO, ProductVariantDTO, formatPrice } from "@/lib/types";
+import { useStore } from "@/context/StoreContext";
+import { pickLocalized } from "@/lib/i18n";
+
+export function ProductCard({
+  product,
+  index = 0,
+  animKey = 0,
+  onOpenQuote,
+}: {
+  product: ProductDTO;
+  index?: number;
+  animKey?: number;
+  onOpenQuote?: (selectionTitle: string) => void;
+}) {
+  const { settings, locale, addToCart } = useStore();
+  const mediaRef = useRef<HTMLAnchorElement>(null);
+
+  const [selectedVariant, setSelectedVariant] = useState<ProductVariantDTO | null>(null);
+  const [selectedIndex, setSelectedIndex] = useState<number>(0);
+
+  const sym = settings.currencySymbol || "MAD";
+
+  // Gather unique images for Claris SecondaryMedia horizontal mouse-scrub carousel
+  const gallery = useMemo(() => {
+    const list: string[] = [];
+    (product.images || []).forEach((u) => {
+      if (u && !list.includes(u)) list.push(u);
+    });
+    (product.variants || []).forEach((v) => {
+      if (v.image && !list.includes(v.image)) list.push(v.image);
+    });
+    return list.length > 0
+      ? list.slice(0, 5)
+      : [
+          "https://www.clariscompany.com/cdn/shop/files/pulse-decor-square-02.webp?v=1779847171&width=1933",
+        ];
+  }, [product.images, product.variants]);
+
+  const activeSlide = selectedIndex < gallery.length ? selectedIndex : 0;
+
+  // Exact Claris SecondaryMedia mousemove zone scrubbing
+  const handleMouseMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (gallery.length <= 1) return;
+    if (gallery.length === 2) {
+      if (selectedIndex !== 1) setSelectedIndex(1);
+      return;
+    }
+    const el = mediaRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const mouseX = Math.max(0, e.clientX - rect.left);
+    const width = rect.width || 1;
+
+    if (gallery.length === 3) {
+      const next = mouseX < width / 2 ? 1 : 2;
+      if (selectedIndex !== next) setSelectedIndex(next);
+      return;
+    }
+
+    const scrubSlides = gallery.length - 1;
+    const zone = Math.min(scrubSlides, Math.floor((mouseX / width) * scrubSlides) + 1);
+    if (selectedIndex !== zone) setSelectedIndex(zone);
+  };
+
+  const handleMouseLeave = () => {
+    if (selectedIndex !== 0) setSelectedIndex(0);
+  };
+
+  const prices = useMemo(() => {
+    const variantPrices = (product.variants || [])
+      .map((v) => v.price)
+      .filter((p): p is number => typeof p === "number" && p > 0);
+    const all = product.price > 0 ? [product.price, ...variantPrices] : variantPrices;
+    if (all.length === 0) return { min: 0, max: 0 };
+    return {
+      min: Math.min(...all),
+      max: Math.max(...all),
+    };
+  }, [product.price, product.variants]);
+
+  const isCustomQuote = product.price === 0 && prices.min === 0;
+  const hasFromPrefix =
+    !isCustomQuote && (prices.max > prices.min || product.shortDesc?.includes("[FROM]"));
+  const displayPrice =
+    selectedVariant?.price && selectedVariant.price > 0 ? selectedVariant.price : prices.min;
+
+  const displayName = pickLocalized(locale, product.name, {
+    en: product.translations?.en?.name,
+    ar: product.translations?.ar?.name,
+  });
+
+  const stockState: "in" | "mto" | "quote" = useMemo(() => {
+    if (isCustomQuote || product.stock === 0) return "quote";
+    if (product.stock <= 3) return "mto";
+    return "in";
+  }, [isCustomQuote, product.stock]);
+
+  const cardText = useMemo(() => {
+    const brandName = settings.storeName || "NOOR";
+    if (locale === "ar") {
+      return {
+        vendor: `دار ${brandName} · المغرب`,
+        from: "ابتداءً من",
+        customBadge: "حسب الطلب",
+        getQuote: "اطلب عرض سعر",
+        inStock: "متوفر في المخزون",
+        mto: "تصنيع حسب الطلب",
+        quote: "السعر عند الطلب",
+        sizes: "المقاسات",
+      };
+    }
+    if (locale === "en") {
+      return {
+        vendor: `${brandName} Morocco`,
+        from: "From",
+        customBadge: "Custom",
+        getQuote: "Get Quote",
+        inStock: "In Stock",
+        mto: "Made to order",
+        quote: "Quote on request",
+        sizes: "Sizes",
+      };
+    }
+    return {
+      vendor: `Maison ${brandName}`,
+      from: "Dès",
+      customBadge: "Sur Mesure",
+      getQuote: "Demander un devis",
+      inStock: "En Stock",
+      mto: "Sur commande",
+      quote: "Devis sur demande",
+      sizes: "Dimensions",
+    };
+  }, [locale, settings.storeName]);
+
+  const stockLabel =
+    stockState === "in"
+      ? cardText.inStock
+      : stockState === "mto"
+        ? cardText.mto
+        : cardText.quote;
+
+  const sizeList = useMemo(() => {
+    if (product.dimensions && product.dimensions.trim()) {
+      return product.dimensions
+        .split("|")
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+    if (product.variants && product.variants.length > 0) {
+      return product.variants
+        .map((v) => v.size || v.name)
+        .filter(Boolean)
+        .slice(0, 3);
+    }
+    return [];
+  }, [product.dimensions, product.variants]);
+
+  return (
+    <motion.div
+      key={`${product.id}-${animKey}`}
+      initial={{ opacity: 0, y: 45 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-30px" }}
+      transition={{
+        duration: 0.5,
+        delay: Math.min((index % 4) * 0.08, 0.28),
+        ease: [0.3, 1, 0.3, 1],
+      }}
+      className="claris-card group relative"
+    >
+      {/* Square 1:1 Media with Lead-Overlay Crossfade + SecondaryMedia Scrub */}
+      <div className="claris-card-media">
+        <Link
+          ref={mediaRef}
+          href={`/product/${product.slug}`}
+          onMouseMove={handleMouseMove}
+          onMouseLeave={handleMouseLeave}
+          className="block w-full h-full relative"
+        >
+          {gallery.map((src, i) => (
+            <img
+              key={src + i}
+              src={src}
+              alt={displayName}
+              loading={index < 4 && i === 0 ? "eager" : "lazy"}
+              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ease-out ${
+                activeSlide === i ? "opacity-100 z-[2]" : "opacity-0 z-[1]"
+              }`}
+            />
+          ))}
+        </Link>
+
+        {/* Subtle Top-Right Quick Action on Hover */}
+        <div className="absolute top-3 end-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+          {isCustomQuote ? (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenQuote?.(displayName);
+              }}
+              className="px-3 py-1.5 rounded-full bg-white/92 hover:bg-[#000202] text-[#000202] hover:text-white text-[9.5px] font-medium uppercase tracking-[0.14em] shadow-sm transition-colors cursor-pointer"
+            >
+              {cardText.getQuote}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                addToCart(product, selectedVariant ?? product.variants?.[0] ?? null, 1);
+              }}
+              aria-label="Add to cart"
+              className="w-8 h-8 rounded-full bg-white/92 hover:bg-[#000202] text-[#000202] hover:text-white flex items-center justify-center shadow-sm transition-colors cursor-pointer"
+            >
+              <ShoppingCart className="w-3.5 h-3.5" strokeWidth={1.6} />
+            </button>
+          )}
+        </div>
+
+        {/* Exact Claris Flickity Page Dots */}
+        {gallery.length > 2 && (
+          <div className="absolute bottom-[14px] left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-[6px]">
+            {gallery.map((_, dotI) => {
+              const isSelected = activeSlide === dotI;
+              return (
+                <button
+                  key={dotI}
+                  type="button"
+                  aria-label={`Slide ${dotI + 1}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setSelectedIndex(dotI);
+                  }}
+                  className="w-[5px] h-[5px] rounded-full cursor-pointer transition-all duration-200"
+                  style={{
+                    background: isSelected ? "#ffffff" : "rgba(255,255,255,0.55)",
+                    transform: isSelected ? "scale(1.4)" : "scale(1)",
+                    boxShadow: "0 1px 2px rgba(0,0,0,0.25)",
+                  }}
+                />
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Exact Claris Card Content Area (#f4f3f0, 20px padding) */}
+      <div className="p-[20px] flex flex-col items-stretch text-start bg-[#f4f3f0] grow">
+        {/* Vendor Row */}
+        <div className="w-full mb-[6px]">
+          <Link
+            href="/shop"
+            className="reversed-link inline-block text-[11px] font-medium uppercase tracking-[0.18em] text-[#3a4d5c] leading-none"
+          >
+            {product.brand && product.brand !== "Claris Company" ? product.brand : cardText.vendor}
+          </Link>
+        </div>
+
+        {/* Title + Price / Custom Badge */}
+        <div className="flex flex-wrap lg:flex-nowrap items-baseline justify-between gap-3 w-full">
+          <p className="m-0 p-0 flex-1 min-w-0 leading-[1.15]">
+            <Link
+              href={`/product/${product.slug}`}
+              className="reversed-link inline-block font-editorial text-[clamp(18px,1.4vw,22px)] font-normal leading-[1.1] tracking-[0.02em] uppercase text-[#101820]"
+            >
+              {displayName}
+            </Link>
+          </p>
+
+          <div className="shrink-0 flex items-baseline">
+            {isCustomQuote ? (
+              <button
+                type="button"
+                onClick={() => onOpenQuote?.(displayName)}
+                className="claris-badge--custom cursor-pointer hover:bg-white/70 transition-colors"
+              >
+                {cardText.customBadge}
+              </button>
+            ) : (
+              <span className="text-[13.5px] font-medium leading-[1.2] text-[#000202] whitespace-nowrap">
+                {hasFromPrefix && (
+                  <small className="text-[11.5px] font-normal me-1.5 opacity-75">
+                    {cardText.from}
+                  </small>
+                )}
+                {formatPrice(displayPrice, sym)}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Stock Status Row */}
+        <span className={`claris-stock claris-stock--${stockState}`}>
+          <i />
+          {stockLabel}
+        </span>
+
+        {/* Sizes Row */}
+        {sizeList.length > 0 && (
+          <div className="claris-sizes">
+            <span className="claris-sizes__label">{cardText.sizes}</span>
+            {sizeList.map((sz, i) => (
+              <span
+                key={sz + i}
+                onClick={() => {
+                  const match = product.variants?.find((v) => v.size === sz || v.name === sz);
+                  if (match) setSelectedVariant(match);
+                }}
+                className="claris-sizes__chip cursor-pointer"
+              >
+                {sz}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    </motion.div>
+  );
+}
