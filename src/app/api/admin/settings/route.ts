@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAdminSession, hashPassword } from "@/lib/auth";
 import { getSiteSettings } from "@/lib/catalog";
+import { getDemoStore } from "@/lib/demo-store";
 
 export async function GET() {
   const session = await getAdminSession();
@@ -88,13 +89,43 @@ export async function PUT(request: NextRequest) {
       data.adminPasswordHash = hashPassword(String(body.newPassword).trim());
     }
 
-    await prisma.siteSettings.update({
-      where: { id: "default" },
-      data,
-    });
+    if (process.env.DATABASE_URL) {
+      try {
+        await prisma.siteSettings.update({
+          where: { id: "default" },
+          data,
+        });
 
-    const updated = await getSiteSettings(true);
-    return NextResponse.json({ settings: updated });
+        const updated = await getSiteSettings(true);
+        return NextResponse.json({ settings: updated });
+      } catch (dbErr) {
+        console.warn("PUT /api/admin/settings falling back to demo store:", dbErr);
+      }
+    }
+
+    const store = getDemoStore();
+    const settingsRecord = store.settings as unknown as Record<string, unknown>;
+    for (const key of stringFields) {
+      if (body[key] !== undefined) {
+        settingsRecord[key] = String(body[key]).trim();
+      }
+    }
+    if (body.announcementEnabled !== undefined) {
+      store.settings.announcementEnabled = Boolean(body.announcementEnabled);
+    }
+    if (body.freeShippingThreshold !== undefined) {
+      store.settings.freeShippingThreshold = Number(body.freeShippingThreshold) || 0;
+    }
+    if (body.themeColors && typeof body.themeColors === "object") {
+      store.settings.themeColors = body.themeColors;
+    }
+    if (Array.isArray(body.sections)) {
+      store.settings.sections = body.sections;
+    }
+    if (body.content && typeof body.content === "object") {
+      store.settings.content = body.content;
+    }
+    return NextResponse.json({ settings: store.settings });
   } catch (error) {
     console.error("PUT /api/admin/settings error:", error);
     return NextResponse.json({ error: "Failed to save settings" }, { status: 500 });

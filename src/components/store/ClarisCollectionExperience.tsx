@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ChevronDown, ChevronUp, Check, RotateCcw, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Check, Columns2, LayoutGrid, RotateCcw, X } from "lucide-react";
 import { CategoryDTO, ProductDTO } from "@/lib/types";
 import { useStore } from "@/context/StoreContext";
 import { pickLocalized } from "@/lib/i18n";
@@ -105,6 +105,7 @@ export function ClarisCollectionExperience({
 
   const [sortOpen, setSortOpen] = useState<boolean>(false);
   const [sortBy, setSortBy] = useState<SortValue>("most-relevant");
+  const [gridView, setGridView] = useState<"multi" | "two">("multi");
 
   const [filtersOpen, setFiltersOpen] = useState<boolean>(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState<boolean>(false);
@@ -654,6 +655,15 @@ export function ClarisCollectionExperience({
     setSelectedTags([]);
     setPage(slug === "all" && isLandingPage ? 2 : 1);
     setAnimKey((k) => k + 1);
+
+    if (typeof window !== "undefined") {
+      setTimeout(() => {
+        if (!gridTopRef.current) return;
+        const y =
+          gridTopRef.current.getBoundingClientRect().top + window.scrollY - 76;
+        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+      }, 60);
+    }
   };
 
   const changePage = (nextPage: number) => {
@@ -934,9 +944,9 @@ export function ClarisCollectionExperience({
   return (
     <div className="bg-white text-[#000202]">
       {/* =====================================================================
-          1. EXACT CLARIS FULL-BLEED LED MIRROR HERO
+          1. EXACT CLARIS FULL-BLEED LED MIRROR HERO (Sized so Categories show underneath)
          ===================================================================== */}
-      <section className="relative w-full min-h-[90vh] flex items-end overflow-hidden bg-[#0c0a07]">
+      <section className="relative w-full h-[50vh] min-h-[340px] max-h-[460px] md:h-[60vh] md:min-h-[440px] md:max-h-[580px] flex items-end overflow-hidden bg-[#0c0a07]">
         <motion.img
           initial={{ scale: 1.03, opacity: 0.85 }}
           animate={{ scale: 1, opacity: 1 }}
@@ -979,21 +989,21 @@ export function ClarisCollectionExperience({
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.75, delay: 0.1, ease: [0.3, 1, 0.3, 1] }}
-          className="relative z-[2] px-[28px] pb-[80px] md:px-[52px] md:pb-[128px] max-w-[620px] text-white"
+          className="relative z-[2] px-[24px] pb-[32px] md:px-[52px] md:pb-[52px] max-w-[620px] text-white"
         >
           <span
-            className="block text-[10px] uppercase tracking-[4px] mb-[20px]"
+            className="block text-[9.5px] uppercase tracking-[4px] mb-[12px] md:mb-[16px]"
             style={{ color: "rgba(210, 180, 120, 0.75)" }}
           >
             {activeCategoryObj ? getCatName(activeCategoryObj) : t.heroEyebrow}
           </span>
 
-          <h1 className="font-editorial font-normal text-[clamp(44px,6vw,92px)] leading-[0.94] tracking-[-1.5px] text-white m-0 mb-[24px]">
+          <h1 className="font-editorial font-normal text-[clamp(36px,5.2vw,76px)] leading-[0.94] tracking-[-1.5px] text-white m-0 mb-[14px] md:mb-[18px]">
             {activeCategoryObj ? getCatName(activeCategoryObj) : t.heroTitle}
           </h1>
 
           <p
-            className="italic font-light text-[15px] m-0"
+            className="italic font-light text-[13.5px] md:text-[15px] m-0"
             style={{ color: "rgba(255, 255, 255, 0.58)" }}
           >
             {activeCategoryObj ? getCatDesc(activeCategoryObj) : t.heroSub}
@@ -1004,39 +1014,29 @@ export function ClarisCollectionExperience({
       {/* =====================================================================
           2. IMAGE 2 REPLACEMENT: ANIMATED LUXURY CATEGORIES SHOWCASE (IMAGE + TEXT)
          ===================================================================== */}
-      <section className="relative bg-[#ffffff] text-[#000202] py-[clamp(52px,6.5vw,92px)] px-5 lg:px-12 overflow-hidden">
+      <section className="relative bg-[#ffffff] text-[#000202] py-7 sm:py-10 lg:py-12 px-5 lg:px-12 overflow-hidden">
         <ZelligeWhiteBackdrop />
         <div className="relative z-10 max-w-[1900px] mx-auto">
           {/* Top Editorial Header Row */}
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 sm:mb-12">
+          <div className="mb-5 sm:mb-7">
             <motion.div
               initial={{ opacity: 0, y: 22 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-40px" }}
               transition={{ duration: 0.55, ease: [0.3, 1, 0.3, 1] }}
             >
-              <div className="inline-flex items-center gap-[10px] text-[11px] font-medium tracking-[0.18em] uppercase text-[#7a5f3e] mb-4">
+              <div className="inline-flex items-center gap-[10px] text-[11px] font-medium tracking-[0.18em] uppercase text-[#7a5f3e] mb-3">
                 <span className="w-[24px] h-[1px] bg-[#7a5f3e] inline-block" />
                 <span>{t.catEyebrow}</span>
               </div>
 
-              <h2 className="font-editorial font-normal text-[clamp(36px,4.6vw,68px)] leading-[0.98] tracking-[-0.02em] text-[#000202] m-0">
+              <h2 className="font-editorial font-normal text-[clamp(34px,4.2vw,60px)] leading-[0.98] tracking-[-0.02em] text-[#000202] m-0">
                 {activeCategoryObj ? getCatName(activeCategoryObj) : t.catTitle}
               </h2>
             </motion.div>
-
-            <motion.p
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.55, delay: 0.08, ease: [0.3, 1, 0.3, 1] }}
-              className="text-[15px] leading-[1.65] font-light text-[#000202]/72 max-w-[52ch] m-0"
-            >
-              {activeCategoryObj ? getCatDesc(activeCategoryObj) : t.catSub}
-            </motion.p>
           </div>
 
-          {/* Animated Categories Strip: Single-line Horizontal Scroll on Mobile, 7-Col Grid on Desktop */}
+          {/* Animated Categories Strip: Image + Name Only (Single-line Horizontal Scroll on Mobile, 7-Col Grid on Desktop) */}
           <div className="flex flex-nowrap overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar -mx-5 px-5 pb-4 gap-3.5 sm:gap-4 lg:grid lg:grid-cols-7 lg:gap-5 lg:mx-0 lg:px-0 lg:pb-0 lg:overflow-visible">
             {/* "All Mirrors" Card */}
             <motion.button
@@ -1048,38 +1048,25 @@ export function ClarisCollectionExperience({
               whileHover={{ y: -5 }}
               whileTap={{ scale: 0.985 }}
               onClick={() => handleCategoryClick("all")}
-              className={`shrink-0 w-[172px] sm:w-[210px] lg:w-auto snap-start group relative text-start flex flex-col overflow-hidden bg-[#f4f3f0] transition-shadow duration-300 cursor-pointer ${
+              className={`shrink-0 w-[156px] sm:w-[190px] lg:w-auto snap-start group relative text-center flex flex-col overflow-hidden bg-[#f4f3f0] transition-shadow duration-300 cursor-pointer ${
                 selectedCategorySlug === "all"
                   ? "shadow-[0_18px_40px_-14px_rgba(0,0,0,0.18)] ring-1 ring-[#000202]"
                   : "hover:shadow-[0_14px_30px_-14px_rgba(0,0,0,0.12)]"
               }`}
             >
-              <div className="relative aspect-[4/3.6] w-full overflow-hidden rounded-t-[12px] bg-[#1a1917]">
+              <div className="relative aspect-square w-full overflow-hidden rounded-t-[12px] bg-[#1a1917]">
                 <img
                   src="https://www.clariscompany.com/cdn/shop/files/claris-evolution-bathroom-hero.webp?v=1779979454&width=1200"
                   alt={t.allCatName}
                   className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.3,1,0.3,1)] group-hover:scale-108"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
-                <span className="absolute top-2.5 end-2.5 px-2 py-0.5 rounded-full bg-white/90 text-[#101820] text-[10px] font-medium tracking-[0.08em]">
-                  {products.length}
-                </span>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
               </div>
 
-              <div className="p-4 flex-1 flex flex-col justify-between relative">
-                <div>
-                  <span className="block text-[9.5px] uppercase tracking-[0.16em] text-[#7a5f3e] font-medium mb-1">
-                    {brand}
-                  </span>
-                  <span className="reversed-link font-editorial text-[18px] leading-[1.15] text-[#101820] inline-block">
-                    {t.allCatName}
-                  </span>
-                </div>
-
-                <div className="mt-3 flex items-center justify-between text-[10px] uppercase tracking-[0.14em] text-[#3a4d5c]">
-                  <span>{t.allCatSub}</span>
-                  <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
-                </div>
+              <div className="px-3 py-4 flex items-center justify-center relative">
+                <span className="reversed-link font-editorial text-[16px] sm:text-[17px] leading-[1.2] text-[#101820] inline-block">
+                  {t.allCatName}
+                </span>
 
                 {selectedCategorySlug === "all" && (
                   <motion.span
@@ -1095,7 +1082,6 @@ export function ClarisCollectionExperience({
             {categories.slice(0, 6).map((cat, idx) => {
               const isSelected = selectedCategorySlug === cat.slug;
               const catName = getCatName(cat);
-              const catDesc = getCatDesc(cat);
               return (
                 <motion.button
                   key={cat.id}
@@ -1111,13 +1097,13 @@ export function ClarisCollectionExperience({
                   whileHover={{ y: -5 }}
                   whileTap={{ scale: 0.985 }}
                   onClick={() => handleCategoryClick(cat.slug)}
-                  className={`shrink-0 w-[172px] sm:w-[210px] lg:w-auto snap-start group relative text-start flex flex-col overflow-hidden bg-[#f4f3f0] transition-shadow duration-300 cursor-pointer ${
+                  className={`shrink-0 w-[156px] sm:w-[190px] lg:w-auto snap-start group relative text-center flex flex-col overflow-hidden bg-[#f4f3f0] transition-shadow duration-300 cursor-pointer ${
                     isSelected
                       ? "shadow-[0_18px_40px_-14px_rgba(0,0,0,0.18)] ring-1 ring-[#000202]"
                       : "hover:shadow-[0_14px_30px_-14px_rgba(0,0,0,0.12)]"
                   }`}
                 >
-                  <div className="relative aspect-[4/3.6] w-full overflow-hidden rounded-t-[12px] bg-[#2a2825]">
+                  <div className="relative aspect-square w-full overflow-hidden rounded-t-[12px] bg-[#2a2825]">
                     <img
                       src={
                         cat.image ||
@@ -1127,31 +1113,13 @@ export function ClarisCollectionExperience({
                       loading="lazy"
                       className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.3,1,0.3,1)] group-hover:scale-108"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
-                    <span className="absolute top-2.5 end-2.5 px-2 py-0.5 rounded-full bg-white/90 text-[#101820] text-[10px] font-medium tracking-[0.08em]">
-                      {cat.productCount || 0}
-                    </span>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
                   </div>
 
-                  <div className="p-4 flex-1 flex flex-col justify-between relative">
-                    <div>
-                      <span className="block text-[9.5px] uppercase tracking-[0.16em] text-[#7a5f3e] font-medium mb-1 truncate">
-                        0{idx + 1} · {brand}
-                      </span>
-                      <span className="reversed-link font-editorial text-[18px] leading-[1.15] text-[#101820] inline-block line-clamp-1">
-                        {catName}
-                      </span>
-                      <p className="text-[11.5px] leading-[1.45] text-[#4A4F54] line-clamp-2 mt-1.5 mb-0 font-light">
-                        {catDesc}
-                      </p>
-                    </div>
-
-                    <div className="mt-3 flex items-center justify-between text-[10px] uppercase tracking-[0.14em] text-[#3a4d5c]">
-                      <span>
-                        {cat.productCount || 0} {t.piecesWord}
-                      </span>
-                      <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
-                    </div>
+                  <div className="px-3 py-4 flex items-center justify-center relative">
+                    <span className="reversed-link font-editorial text-[16px] sm:text-[17px] leading-[1.2] text-[#101820] inline-block line-clamp-1">
+                      {catName}
+                    </span>
 
                     {isSelected && (
                       <motion.span
@@ -1220,16 +1188,50 @@ export function ClarisCollectionExperience({
             )}
           </div>
 
-          {/* Exact Claris Morphing Sort-by Button & Expanding Listbox */}
-          <div className="inline-flex items-center gap-5" ref={sortWrapRef}>
+          {/* Right Controls: Grid View Switcher (2-per-row / Multiple) + Exact Claris Morphing Sort-by */}
+          <div className="inline-flex items-center gap-3 sm:gap-5 ms-auto" ref={sortWrapRef}>
+            {/* 2-per-row vs Multi-column View Toggle */}
+            <div
+              role="group"
+              aria-label="Grid layout"
+              className="inline-flex items-center border border-black/15 bg-white h-[44px] sm:h-[52px]"
+            >
+              <button
+                type="button"
+                onClick={() => setGridView("two")}
+                aria-label="2 per row"
+                title={locale === "ar" ? "2 في الصف" : locale === "en" ? "2 per row" : "2 par ligne"}
+                className={`h-full px-3 sm:px-3.5 flex items-center justify-center transition-colors cursor-pointer ${
+                  gridView === "two"
+                    ? "bg-[#000202] text-white"
+                    : "text-[#101820]/65 hover:text-[#000202]"
+                }`}
+              >
+                <Columns2 className="w-4 h-4" strokeWidth={1.7} />
+              </button>
+              <button
+                type="button"
+                onClick={() => setGridView("multi")}
+                aria-label="Multiple per row"
+                title={locale === "ar" ? "عرض شبكي" : locale === "en" ? "Multi-column" : "Grille multiple"}
+                className={`h-full px-3 sm:px-3.5 flex items-center justify-center border-s border-black/15 transition-colors cursor-pointer ${
+                  gridView === "multi"
+                    ? "bg-[#000202] text-white"
+                    : "text-[#101820]/65 hover:text-[#000202]"
+                }`}
+              >
+                <LayoutGrid className="w-4 h-4" strokeWidth={1.7} />
+              </button>
+            </div>
+
             <span className="text-[14px] text-[#171717] hidden sm:inline">{t.sortBy}</span>
 
-            <div className="relative h-[52px] min-w-[210px]">
+            <div className="relative h-[44px] sm:h-[52px] min-w-[160px] sm:min-w-[210px]">
               {!sortOpen ? (
                 <button
                   type="button"
                   onClick={() => setSortOpen(true)}
-                  className="claris-hover-btn group w-full h-[52px] px-6 border-[1.5px] border-black/15 hover:border-[#171717] bg-white text-[#101820] hover:text-white flex items-center justify-between gap-5 text-[11px] font-medium uppercase tracking-[0.12em] transition-colors duration-300 cursor-pointer"
+                  className="claris-hover-btn group w-full h-[44px] sm:h-[52px] px-4 sm:px-6 border-[1.5px] border-black/15 hover:border-[#171717] bg-white text-[#101820] hover:text-white flex items-center justify-between gap-3 sm:gap-5 text-[10.5px] sm:text-[11px] font-medium uppercase tracking-[0.12em] transition-colors duration-300 cursor-pointer"
                 >
                   <span className="claris-btn-fill" />
                   <span className="relative z-10">{currentSortLabel}</span>
@@ -1338,9 +1340,15 @@ export function ClarisCollectionExperience({
 
           <div className="flex-1 min-w-0">
             <div
-              className={`grid grid-cols-1 sm:grid-cols-2 ${
-                filtersOpen ? "lg:grid-cols-3" : "lg:grid-cols-4"
-              } gap-x-[clamp(16px,2vw,24px)] gap-y-[clamp(48px,5vw,64px)]`}
+              className={`grid ${
+                gridView === "two"
+                  ? "grid-cols-2 gap-x-3 sm:gap-x-6 gap-y-8 sm:gap-y-12"
+                  : `${
+                      filtersOpen
+                        ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+                        : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
+                    } gap-x-[clamp(16px,2vw,24px)] gap-y-[clamp(48px,5vw,64px)]`
+              }`}
             >
               {paginatedProducts.map((prod, idx) => (
                 <ProductCard
@@ -1348,6 +1356,7 @@ export function ClarisCollectionExperience({
                   product={prod}
                   index={idx}
                   animKey={animKey}
+                  compact={gridView === "two"}
                   onOpenQuote={openQuoteModal}
                 />
               ))}

@@ -12,11 +12,13 @@ export function ProductCard({
   product,
   index = 0,
   animKey = 0,
+  compact = false,
   onOpenQuote,
 }: {
   product: ProductDTO;
   index?: number;
   animKey?: number;
+  compact?: boolean;
   onOpenQuote?: (selectionTitle: string) => void;
 }) {
   const { settings, locale, addToCart } = useStore();
@@ -326,24 +328,40 @@ export function ProductCard({
         )}
       </div>
 
-      {/* Exact Claris Card Content Area (#f4f3f0, 20px padding) */}
-      <div className="p-[20px] flex flex-col items-stretch text-start bg-[#f4f3f0] grow">
+      {/* Exact Claris Card Content Area (#f4f3f0) */}
+      <div
+        className={`${
+          compact ? "p-3 sm:p-[20px]" : "p-[20px]"
+        } flex flex-col items-stretch text-start bg-[#f4f3f0] grow`}
+      >
         {/* Vendor Row */}
-        <div className="w-full mb-[6px]">
+        <div className="w-full mb-[4px] sm:mb-[6px]">
           <Link
             href="/shop"
-            className="reversed-link inline-block text-[11px] font-medium uppercase tracking-[0.18em] text-[#3a4d5c] leading-none"
+            className={`reversed-link inline-block font-medium uppercase tracking-[0.16em] text-[#3a4d5c] leading-none ${
+              compact ? "text-[9px] sm:text-[11px]" : "text-[11px]"
+            }`}
           >
             {product.brand && product.brand !== "Claris Company" ? product.brand : cardText.vendor}
           </Link>
         </div>
 
-        {/* Title + Price / Custom Badge */}
-        <div className="flex flex-wrap lg:flex-nowrap items-baseline justify-between gap-3 w-full">
+        {/* Title + Price / Custom Badge — stacks cleanly in compact 2-col mobile so they never overlap */}
+        <div
+          className={`flex w-full ${
+            compact
+              ? "flex-col items-start gap-1.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3"
+              : "flex-wrap lg:flex-nowrap items-baseline justify-between gap-3"
+          }`}
+        >
           <p className="m-0 p-0 flex-1 min-w-0 leading-[1.15]">
             <Link
               href={`/product/${product.slug}`}
-              className="reversed-link inline-block font-editorial text-[clamp(18px,1.4vw,22px)] font-normal leading-[1.1] tracking-[0.02em] uppercase text-[#101820]"
+              className={`reversed-link inline-block font-editorial font-normal leading-[1.1] tracking-[0.02em] uppercase text-[#101820] ${
+                compact
+                  ? "text-[15px] sm:text-[clamp(18px,1.4vw,22px)]"
+                  : "text-[clamp(18px,1.4vw,22px)]"
+              }`}
             >
               {displayName}
             </Link>
@@ -359,9 +377,15 @@ export function ProductCard({
                 {cardText.customBadge}
               </button>
             ) : (
-              <span className="inline-flex items-baseline px-2.5 py-1 rounded-[4px] bg-[#000202] text-white text-[13.5px] sm:text-[14px] font-semibold leading-none tracking-[0.02em] whitespace-nowrap shadow-[0_2px_6px_rgba(0,0,0,0.12)]">
+              <span
+                className={`inline-flex items-baseline rounded-[4px] bg-[#000202] text-white font-semibold leading-none tracking-[0.02em] whitespace-nowrap shadow-[0_2px_6px_rgba(0,0,0,0.12)] ${
+                  compact
+                    ? "px-2 py-1 text-[11.5px] sm:px-2.5 sm:py-1 sm:text-[14px]"
+                    : "px-2.5 py-1 text-[13.5px] sm:text-[14px]"
+                }`}
+              >
                 {hasFromPrefix && (
-                  <small className="text-[10.5px] font-normal me-1.5 opacity-80">
+                  <small className="text-[9.5px] sm:text-[10.5px] font-normal me-1 opacity-80">
                     {cardText.from}
                   </small>
                 )}
@@ -372,14 +396,22 @@ export function ProductCard({
         </div>
 
         {/* Stock Status Row */}
-        <span className={`claris-stock claris-stock--${stockState}`}>
+        <span
+          className={`claris-stock claris-stock--${stockState} ${
+            compact ? "!text-[8.5px] sm:!text-[10px] !mt-2" : ""
+          }`}
+        >
           <i />
           {stockLabel}
         </span>
 
         {/* Sizes Row */}
         {sizeList.length > 0 && (
-          <div className="claris-sizes">
+          <div
+            className={`claris-sizes ${
+              compact ? "!text-[8.5px] sm:!text-[10px] !gap-1.5 sm:!gap-2.5" : ""
+            }`}
+          >
             <span className="claris-sizes__label">{cardText.sizes}</span>
             {sizeList.map((sz, i) => (
               <span
@@ -388,7 +420,9 @@ export function ProductCard({
                   const match = product.variants?.find((v) => v.size === sz || v.name === sz);
                   if (match) setSelectedVariant(match);
                 }}
-                className="claris-sizes__chip cursor-pointer"
+                className={`claris-sizes__chip cursor-pointer ${
+                  compact ? "!px-1.5 !py-0.5 sm:!px-2 sm:!py-1" : ""
+                }`}
               >
                 {sz}
               </span>

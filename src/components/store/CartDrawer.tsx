@@ -17,6 +17,7 @@ import {
   ShieldCheck,
   Truck,
   Eye,
+  Banknote,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { formatPrice } from "@/lib/types";
@@ -41,6 +42,9 @@ export function CartDrawer() {
   } = useStore();
 
   const [step, setStep] = useState<"bag" | "concierge" | "sent">("bag");
+  const [paymentMethod, setPaymentMethod] = useState<"CASH_ON_DELIVERY" | "WHATSAPP_CONCIERGE">(
+    "CASH_ON_DELIVERY"
+  );
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerCity, setCustomerCity] = useState("");
@@ -50,6 +54,7 @@ export function CartDrawer() {
   const [submitting, setSubmitting] = useState(false);
   const [sentResult, setSentResult] = useState<{
     orderNumber: string;
+    paymentMethod: "CASH_ON_DELIVERY" | "WHATSAPP_CONCIERGE";
     whatsappUrl: string;
     whatsappMessage: string;
   } | null>(null);
@@ -102,6 +107,7 @@ export function CartDrawer() {
           customerCity,
           customerAddress,
           notes,
+          paymentMethod,
         }),
       });
 
@@ -113,11 +119,14 @@ export function CartDrawer() {
 
       setSentResult({
         orderNumber: data.order.orderNumber,
+        paymentMethod,
         whatsappUrl: data.whatsappUrl,
         whatsappMessage: data.whatsappMessage,
       });
       setStep("sent");
-      window.open(data.whatsappUrl, "_blank", "noopener,noreferrer");
+      if (paymentMethod === "WHATSAPP_CONCIERGE") {
+        window.open(data.whatsappUrl, "_blank", "noopener,noreferrer");
+      }
       showToast(`${data.order.orderNumber} ✓`);
     } catch {
       showToast("Network error", "info");
@@ -313,11 +322,51 @@ export function CartDrawer() {
 
               {step === "concierge" && (
                 <form id="whatsapp-concierge-form" onSubmit={handleSendWhatsAppOrder} className="space-y-4">
-                  <div className="p-4 rounded-2xl bg-[#1F8E54]/12 border border-[#1F8E54]/30 flex items-start gap-3">
-                    <WhatsAppIcon className="w-5 h-5 text-[#1F8E54] shrink-0 mt-0.5" />
-                    <div className="text-xs th-text leading-relaxed">
-                      <p className="font-semibold mb-0.5">{tr("directWhatsappTitle")}</p>
-                      <span className="opacity-85">{tr("directWhatsappDesc")}</span>
+                  <div>
+                    <p className="text-[11px] uppercase tracking-[0.16em] th-text-muted font-semibold mb-2">
+                      {locale === "ar"
+                        ? "طريقة الدفع"
+                        : locale === "en"
+                          ? "Payment Method"
+                          : "Mode de paiement"}
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setPaymentMethod("CASH_ON_DELIVERY")}
+                        className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                          paymentMethod === "CASH_ON_DELIVERY"
+                            ? "border-[#141414] bg-[#141414] text-white"
+                            : "th-bg th-border th-text"
+                        }`}
+                      >
+                        <Banknote className="w-4 h-4 mb-1.5" />
+                        <p className="text-xs font-semibold leading-tight">
+                          {locale === "ar"
+                            ? "الدفع عند الاستلام"
+                            : locale === "en"
+                              ? "Pay on Delivery"
+                              : "Paiement à la livraison"}
+                        </p>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPaymentMethod("WHATSAPP_CONCIERGE")}
+                        className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                          paymentMethod === "WHATSAPP_CONCIERGE"
+                            ? "border-[#1F8E54] bg-[#1F8E54] text-white"
+                            : "th-bg th-border th-text"
+                        }`}
+                      >
+                        <WhatsAppIcon className="w-4 h-4 mb-1.5" />
+                        <p className="text-xs font-semibold leading-tight">
+                          {locale === "ar"
+                            ? "عبر واتساب"
+                            : locale === "en"
+                              ? "Via WhatsApp"
+                              : "Via WhatsApp"}
+                        </p>
+                      </button>
                     </div>
                   </div>
 
@@ -416,10 +465,22 @@ export function CartDrawer() {
                       {sentResult.orderNumber}
                     </p>
                     <h3 className="font-editorial text-3xl th-text mt-1">
-                      {tr("readyToSendTitle")}
+                      {sentResult.paymentMethod === "CASH_ON_DELIVERY"
+                        ? locale === "ar"
+                          ? "تم تأكيد طلبك"
+                          : locale === "en"
+                            ? "Order Confirmed"
+                            : "Commande enregistrée"
+                        : tr("readyToSendTitle")}
                     </h3>
                     <p className="text-sm th-text-muted mt-2 leading-relaxed">
-                      {tr("readyToSendDesc")}
+                      {sentResult.paymentMethod === "CASH_ON_DELIVERY"
+                        ? locale === "ar"
+                          ? "سيتصل بك فريقنا قريباً لتأكيد التوصيل. الدفع نقداً عند الاستلام."
+                          : locale === "en"
+                            ? "Our team will call you shortly to confirm delivery. Pay cash upon delivery."
+                            : "Notre équipe vous contactera sous peu pour confirmer la livraison. Paiement en espèces à la réception."
+                        : tr("readyToSendDesc")}
                     </p>
                   </div>
 
@@ -481,10 +542,16 @@ export function CartDrawer() {
                     <button
                       type="button"
                       onClick={() => setStep("concierge")}
-                      className="w-full flex items-center justify-center gap-2.5 py-4 px-6 rounded-full bg-[#1F8E54] hover:bg-[#156E3F] text-white text-xs uppercase tracking-[0.14em] font-semibold shadow-md cursor-pointer"
+                      className="w-full flex items-center justify-center gap-2.5 py-4 px-6 rounded-full bg-[#141414] hover:bg-[#2a2a2a] text-white text-xs uppercase tracking-[0.14em] font-semibold shadow-md cursor-pointer"
                     >
-                      <WhatsAppIcon className="w-4 h-4" />
-                      <span>{tr("checkoutViaWhatsapp")}</span>
+                      <Banknote className="w-4 h-4" />
+                      <span>
+                        {locale === "ar"
+                          ? "إتمام الطلب · الدفع عند الاستلام"
+                          : locale === "en"
+                            ? "Checkout · Pay on Delivery"
+                            : "Commander · Paiement à la livraison"}
+                      </span>
                       <ArrowRight className="w-4 h-4" />
                     </button>
                     <div className="flex items-center justify-between text-[11px] th-text-muted pt-0.5">
@@ -502,10 +569,28 @@ export function CartDrawer() {
                     type="submit"
                     form="whatsapp-concierge-form"
                     disabled={submitting}
-                    className="w-full flex items-center justify-center gap-2.5 py-4 px-6 rounded-full bg-[#1F8E54] hover:bg-[#156E3F] text-white text-xs uppercase tracking-[0.14em] font-semibold shadow-md cursor-pointer disabled:opacity-60"
+                    className={`w-full flex items-center justify-center gap-2.5 py-4 px-6 rounded-full text-white text-xs uppercase tracking-[0.14em] font-semibold shadow-md cursor-pointer disabled:opacity-60 ${
+                      paymentMethod === "CASH_ON_DELIVERY"
+                        ? "bg-[#141414] hover:bg-[#2a2a2a]"
+                        : "bg-[#1F8E54] hover:bg-[#156E3F]"
+                    }`}
                   >
-                    <WhatsAppIcon className="w-4 h-4" />
-                    <span>{submitting ? tr("sendingWhatsapp") : tr("sendBagWhatsapp")}</span>
+                    {paymentMethod === "CASH_ON_DELIVERY" ? (
+                      <Banknote className="w-4 h-4" />
+                    ) : (
+                      <WhatsAppIcon className="w-4 h-4" />
+                    )}
+                    <span>
+                      {submitting
+                        ? tr("sendingWhatsapp")
+                        : paymentMethod === "CASH_ON_DELIVERY"
+                          ? locale === "ar"
+                            ? "تأكيد الطلب عند الاستلام"
+                            : locale === "en"
+                              ? "Confirm Order (Pay on Delivery)"
+                              : "Confirmer la commande"
+                          : tr("sendBagWhatsapp")}
+                    </span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 )}

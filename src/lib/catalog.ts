@@ -11,7 +11,7 @@ import {
 } from "./types";
 import { parseThemeColors } from "./themes";
 import { Locale } from "./i18n";
-import { DEMO_CATEGORIES, DEMO_PRODUCTS, DEMO_SETTINGS } from "./demo-data";
+import { getDemoStore } from "./demo-store";
 
 export function parseJsonSafe<T>(raw: string | null | undefined, fallback: T): T {
   if (!raw) return fallback;
@@ -30,7 +30,7 @@ export function parseImages(imagesRaw: string): string[] {
 }
 
 export async function getSiteSettings(includeAdmin = false): Promise<SiteSettingsDTO> {
-  if (!process.env.DATABASE_URL) return DEMO_SETTINGS;
+  if (!process.env.DATABASE_URL) return getDemoStore().settings;
   try {
   let settings = await prisma.siteSettings.findUnique({
     where: { id: "default" },
@@ -138,12 +138,12 @@ export async function getSiteSettings(includeAdmin = false): Promise<SiteSetting
 
   return dto;
   } catch {
-    return DEMO_SETTINGS;
+    return getDemoStore().settings;
   }
 }
 
 export async function getCategories(onlyActive = true): Promise<CategoryDTO[]> {
-  if (!process.env.DATABASE_URL) return DEMO_CATEGORIES;
+  if (!process.env.DATABASE_URL) return getDemoStore().categories;
   try {
   const categories = await prisma.category.findMany({
     where: onlyActive ? { isActive: true } : undefined,
@@ -169,7 +169,7 @@ export async function getCategories(onlyActive = true): Promise<CategoryDTO[]> {
     productCount: cat._count.products,
   }));
   } catch {
-    return DEMO_CATEGORIES;
+    return getDemoStore().categories;
   }
 }
 
@@ -255,7 +255,7 @@ export async function getProducts(options?: {
   limit?: number;
 }): Promise<ProductDTO[]> {
   if (!process.env.DATABASE_URL) {
-    let list = [...DEMO_PRODUCTS];
+    let list = [...getDemoStore().products];
     if (options?.categorySlug) list = list.filter((p) => p.categorySlug === options.categorySlug);
     if (options?.featured) list = list.filter((p) => p.isFeatured);
     if (options?.bestSeller) list = list.filter((p) => p.isBestSeller);
@@ -291,13 +291,14 @@ export async function getProducts(options?: {
 
   return products.map(mapProductToDTO);
   } catch {
-    return options?.limit ? DEMO_PRODUCTS.slice(0, options.limit) : DEMO_PRODUCTS;
+    const list = getDemoStore().products;
+    return options?.limit ? list.slice(0, options.limit) : list;
   }
 }
 
 export async function getProductBySlug(slug: string): Promise<ProductDTO | null> {
   if (!process.env.DATABASE_URL) {
-    return DEMO_PRODUCTS.find((p) => p.slug === slug) ?? null;
+    return getDemoStore().products.find((p) => p.slug === slug) ?? null;
   }
   try {
   const product = await prisma.product.findUnique({
@@ -311,6 +312,6 @@ export async function getProductBySlug(slug: string): Promise<ProductDTO | null>
   if (!product) return null;
   return mapProductToDTO(product);
   } catch {
-    return DEMO_PRODUCTS.find((p) => p.slug === slug) ?? null;
+    return getDemoStore().products.find((p) => p.slug === slug) ?? null;
   }
 }

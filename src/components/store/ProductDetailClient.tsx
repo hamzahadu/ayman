@@ -16,6 +16,9 @@ import {
   Minus,
   ZoomIn,
   X,
+  CheckCircle2,
+  Banknote,
+  Zap,
 } from "lucide-react";
 import { ProductDTO, ProductVariantDTO, formatPrice, getDiscountPercent } from "@/lib/types";
 import { useStore } from "@/context/StoreContext";
@@ -40,6 +43,25 @@ export function ProductDetailClient({
   const [openAccordion, setOpenAccordion] = useState<string>("story");
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [showStickyBar, setShowStickyBar] = useState(false);
+
+  // Direct Buy Now + Cash on Delivery modal state
+  const [buyNowOpen, setBuyNowOpen] = useState(false);
+  const [buyNowSubmitting, setBuyNowSubmitting] = useState(false);
+  const [buyNowPayment, setBuyNowPayment] = useState<"CASH_ON_DELIVERY" | "WHATSAPP_CONCIERGE">(
+    "CASH_ON_DELIVERY"
+  );
+  const [buyNowForm, setBuyNowForm] = useState({
+    name: "",
+    phone: "",
+    city: "",
+    address: "",
+    notes: "",
+  });
+  const [buyNowSuccess, setBuyNowSuccess] = useState<{
+    orderNumber: string;
+    whatsappUrl: string;
+    paymentMethod: string;
+  } | null>(null);
 
   const sym = settings.currencySymbol || "MAD";
   const images = product.images.length > 0 ? product.images : ["/images/hero-living.jpg"];
@@ -81,6 +103,116 @@ export function ProductDetailClient({
     settings,
     locale
   );
+
+  const buyNowCopy =
+    locale === "ar"
+      ? {
+          buyNow: "اشتري الآن",
+          modalTitle: "إتمام الطلب مباشرة",
+          codTitle: "الدفع عند الاستلام",
+          codDesc: "ادفع نقداً عند استلام المرآة في منزلك",
+          waTitle: "عبر واتساب",
+          waDesc: "تأكيد الطلب مباشرة مع مستشارينا",
+          name: "الاسم الكامل *",
+          phone: "رقم الهاتف *",
+          city: "المدينة (الدار البيضاء، الرباط، مراكش...) *",
+          address: "العنوان الكامل *",
+          notes: "ملاحظات التوصيل",
+          confirmOrder: "تأكيد الطلب الآن",
+          sending: "جارٍ التأكيد...",
+          successTitle: "تم تأكيد طلبك بنجاح!",
+          successSub: "سيتواصل معك فريق التوصيل قريباً لتأكيد موعد التسليم.",
+          sendWaToo: "إرسال نسخة عبر واتساب",
+          close: "إغلاق",
+        }
+      : locale === "en"
+        ? {
+            buyNow: "Buy Now",
+            modalTitle: "Direct Checkout",
+            codTitle: "Cash on Delivery",
+            codDesc: "Pay in cash when your mirror arrives",
+            waTitle: "WhatsApp Concierge",
+            waDesc: "Confirm directly with our team on WhatsApp",
+            name: "Full Name *",
+            phone: "Phone Number *",
+            city: "City (Casablanca, Rabat, Marrakech...) *",
+            address: "Delivery Address *",
+            notes: "Delivery Notes (optional)",
+            confirmOrder: "Confirm Order Now",
+            sending: "Confirming...",
+            successTitle: "Order Confirmed!",
+            successSub: "Our delivery team will contact you shortly to schedule white-glove delivery.",
+            sendWaToo: "Also send via WhatsApp",
+            close: "Close",
+          }
+        : {
+            buyNow: "Acheter Maintenant",
+            modalTitle: "Commande Directe",
+            codTitle: "Paiement à la livraison",
+            codDesc: "Payez en espèces à la réception chez vous",
+            waTitle: "Via WhatsApp",
+            waDesc: "Finaliser directement avec un conseiller",
+            name: "Nom complet *",
+            phone: "Téléphone *",
+            city: "Ville (Casablanca, Rabat, Marrakech...) *",
+            address: "Adresse de livraison *",
+            notes: "Remarques (optionnel)",
+            confirmOrder: "Confirmer la commande",
+            sending: "Confirmation...",
+            successTitle: "Commande confirmée !",
+            successSub:
+              "Notre équipe vous contactera très rapidement pour organiser la livraison Gants Blancs.",
+            sendWaToo: "Envoyer aussi sur WhatsApp",
+            close: "Fermer",
+          };
+
+  const handleBuyNowSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBuyNowSubmitting(true);
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customerName: buyNowForm.name,
+          customerPhone: buyNowForm.phone,
+          customerCity: buyNowForm.city,
+          customerAddress: buyNowForm.address,
+          notes: buyNowForm.notes,
+          paymentMethod: buyNowPayment,
+          locale,
+          items: [
+            {
+              key: `${product.id}-${selectedVariant?.id || "std"}`,
+              productId: product.id,
+              slug: product.slug,
+              name: displayName,
+              brand: product.brand,
+              sku: activeSku,
+              image: images[0],
+              price,
+              compareAtPrice: product.compareAtPrice,
+              variantName: selectedVariant?.name || "",
+              quantity,
+            },
+          ],
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setBuyNowSuccess({
+          orderNumber: data.order.orderNumber,
+          whatsappUrl: data.whatsappUrl,
+          paymentMethod: buyNowPayment,
+        });
+        if (buyNowPayment === "WHATSAPP_CONCIERGE" && data.whatsappUrl) {
+          window.open(data.whatsappUrl, "_blank", "noopener,noreferrer");
+        }
+      }
+    } finally {
+      setBuyNowSubmitting(false);
+    }
+  };
 
   useEffect(() => {
     const onScroll = () => setShowStickyBar(window.scrollY > 560);
@@ -233,8 +365,8 @@ export function ProductDetailClient({
             )}
 
             <div className="space-y-3 pt-2">
-              <div className="flex gap-3">
-                <div className="inline-flex items-center border border-[#1A1A1A] bg-white px-1">
+              <div className="flex flex-wrap sm:flex-nowrap gap-2.5">
+                <div className="inline-flex items-center border border-[#1A1A1A] bg-white px-1 shrink-0">
                   <button
                     type="button"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
@@ -242,7 +374,7 @@ export function ProductDetailClient({
                   >
                     <Minus className="w-3.5 h-3.5" />
                   </button>
-                  <span className="w-9 text-center text-xs font-semibold text-[#0B0B0B]">{quantity}</span>
+                  <span className="w-8 text-center text-xs font-semibold text-[#0B0B0B]">{quantity}</span>
                   <button
                     type="button"
                     onClick={() => setQuantity((q) => q + 1)}
@@ -255,16 +387,28 @@ export function ProductDetailClient({
                 <button
                   type="button"
                   onClick={() => addToCart(product, selectedVariant, quantity)}
-                  className="flex-1 py-4 px-6 bg-[#0B0B0B] text-white text-[10.5px] uppercase tracking-[0.18em] font-semibold flex items-center justify-center gap-2.5 cursor-pointer hover:bg-[#222222] transition-colors"
+                  className="flex-1 min-w-[140px] py-4 px-4 bg-[#0B0B0B] text-white text-[10px] sm:text-[10.5px] uppercase tracking-[0.16em] font-semibold flex items-center justify-center gap-2 cursor-pointer hover:bg-[#222222] transition-colors"
                 >
-                  <ShoppingBag className="w-4 h-4" />
+                  <ShoppingBag className="w-4 h-4 shrink-0" />
                   <span>{tr("addToBag")}</span>
                 </button>
 
                 <button
                   type="button"
+                  onClick={() => {
+                    setBuyNowSuccess(null);
+                    setBuyNowOpen(true);
+                  }}
+                  className="flex-1 min-w-[140px] py-4 px-4 bg-[#7A5F3E] hover:bg-[#5E472D] text-white text-[10px] sm:text-[10.5px] uppercase tracking-[0.16em] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                >
+                  <Zap className="w-4 h-4 shrink-0" />
+                  <span>{buyNowCopy.buyNow}</span>
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => toggleWishlist(product.id, displayName)}
-                  className={`w-13 h-13 border flex items-center justify-center cursor-pointer shrink-0 ${
+                  className={`w-12 h-13 border flex items-center justify-center cursor-pointer shrink-0 ${
                     wishlisted ? "bg-[#0B0B0B] text-white border-[#0B0B0B]" : "bg-white text-[#0B0B0B] border-[#1A1A1A]"
                   }`}
                 >
@@ -379,6 +523,174 @@ export function ProductDetailClient({
           </motion.div>
         )}
       </AnimatePresence>
+
+      {buyNowOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="relative w-full max-w-lg bg-[#FBF7EE] text-[#000202] p-6 sm:p-8 shadow-2xl max-h-[92vh] overflow-y-auto border border-[#E4E2DC]">
+            <button
+              type="button"
+              onClick={() => setBuyNowOpen(false)}
+              className="absolute top-4 end-4 w-9 h-9 rounded-full bg-white border border-black/15 flex items-center justify-center cursor-pointer hover:bg-black hover:text-white transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            {buyNowSuccess ? (
+              <div className="py-6 text-center space-y-5">
+                <div className="w-16 h-16 rounded-full bg-[#1F8E54]/15 text-[#1F8E54] flex items-center justify-center mx-auto">
+                  <CheckCircle2 className="w-8 h-8" />
+                </div>
+                <div>
+                  <p className="text-xs uppercase tracking-[0.2em] text-[#7A5F3E] font-semibold">
+                    {buyNowSuccess.orderNumber}
+                  </p>
+                  <h3 className="font-editorial text-3xl mt-1">{buyNowCopy.successTitle}</h3>
+                  <p className="text-sm text-[#4A4F54] mt-2 leading-relaxed">
+                    {buyNowCopy.successSub}
+                  </p>
+                </div>
+
+                <div className="space-y-2.5 pt-2">
+                  <a
+                    href={buyNowSuccess.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full py-3.5 px-6 bg-[#1F8E54] hover:bg-[#156E3F] text-white text-xs uppercase tracking-[0.14em] font-semibold flex items-center justify-center gap-2"
+                  >
+                    <WhatsAppIcon className="w-4 h-4" />
+                    <span>{buyNowCopy.sendWaToo}</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setBuyNowOpen(false)}
+                    className="w-full py-3 border border-black/20 text-xs uppercase tracking-[0.14em] font-semibold cursor-pointer"
+                  >
+                    {buyNowCopy.close}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleBuyNowSubmit} className="space-y-4">
+                <div>
+                  <span className="text-[10px] uppercase tracking-[0.22em] text-[#7A5F3E] font-semibold">
+                    {settings.storeName} Maroc
+                  </span>
+                  <h3 className="font-editorial text-3xl mt-1">{buyNowCopy.modalTitle}</h3>
+                </div>
+
+                {/* Selected Item Summary */}
+                <div className="flex items-center gap-3.5 p-3 bg-white border border-black/10">
+                  <img src={images[0]} alt="" className="w-14 h-14 object-cover shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <p className="font-editorial text-base truncate">{displayName}</p>
+                    <p className="text-xs text-[#4A4F54]">
+                      {quantity} × {formatPrice(price, sym)}
+                      {selectedVariant ? ` · ${selectedVariant.name}` : ""}
+                    </p>
+                  </div>
+                  <p className="text-sm font-bold shrink-0">{formatPrice(price * quantity, sym)}</p>
+                </div>
+
+                {/* Payment Method Selector: Pay on Delivery vs WhatsApp */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setBuyNowPayment("CASH_ON_DELIVERY")}
+                    className={`p-3 text-start border transition-colors cursor-pointer flex items-start gap-2.5 ${
+                      buyNowPayment === "CASH_ON_DELIVERY"
+                        ? "border-[#000202] bg-white ring-1 ring-[#000202]"
+                        : "border-black/15 bg-white/60 hover:bg-white"
+                    }`}
+                  >
+                    <Banknote className="w-4 h-4 text-[#7A5F3E] shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-xs font-semibold">{buyNowCopy.codTitle}</p>
+                      <p className="text-[11px] text-[#4A4F54] mt-0.5">{buyNowCopy.codDesc}</p>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setBuyNowPayment("WHATSAPP_CONCIERGE")}
+                    className={`p-3 text-start border transition-colors cursor-pointer flex items-start gap-2.5 ${
+                      buyNowPayment === "WHATSAPP_CONCIERGE"
+                        ? "border-[#1F8E54] bg-white ring-1 ring-[#1F8E54]"
+                        : "border-black/15 bg-white/60 hover:bg-white"
+                    }`}
+                  >
+                    <WhatsAppIcon className="w-4 h-4 text-[#1F8E54] shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-xs font-semibold">{buyNowCopy.waTitle}</p>
+                      <p className="text-[11px] text-[#4A4F54] mt-0.5">{buyNowCopy.waDesc}</p>
+                    </div>
+                  </button>
+                </div>
+
+                <div className="space-y-3">
+                  <input
+                    type="text"
+                    required
+                    placeholder={buyNowCopy.name}
+                    value={buyNowForm.name}
+                    onChange={(e) => setBuyNowForm((f) => ({ ...f, name: e.target.value }))}
+                    className="w-full px-4 py-3 bg-white border border-black/18 text-sm outline-none focus:border-[#7A5F3E]"
+                  />
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input
+                      type="tel"
+                      required
+                      placeholder={buyNowCopy.phone}
+                      value={buyNowForm.phone}
+                      onChange={(e) => setBuyNowForm((f) => ({ ...f, phone: e.target.value }))}
+                      className="w-full px-4 py-3 bg-white border border-black/18 text-sm outline-none focus:border-[#7A5F3E]"
+                    />
+                    <input
+                      type="text"
+                      required
+                      placeholder={buyNowCopy.city}
+                      value={buyNowForm.city}
+                      onChange={(e) => setBuyNowForm((f) => ({ ...f, city: e.target.value }))}
+                      className="w-full px-4 py-3 bg-white border border-black/18 text-sm outline-none focus:border-[#7A5F3E]"
+                    />
+                  </div>
+
+                  <input
+                    type="text"
+                    required
+                    placeholder={buyNowCopy.address}
+                    value={buyNowForm.address}
+                    onChange={(e) => setBuyNowForm((f) => ({ ...f, address: e.target.value }))}
+                    className="w-full px-4 py-3 bg-white border border-black/18 text-sm outline-none focus:border-[#7A5F3E]"
+                  />
+
+                  <textarea
+                    rows={2}
+                    placeholder={buyNowCopy.notes}
+                    value={buyNowForm.notes}
+                    onChange={(e) => setBuyNowForm((f) => ({ ...f, notes: e.target.value }))}
+                    className="w-full px-4 py-3 bg-white border border-black/18 text-sm outline-none focus:border-[#7A5F3E] resize-none"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={buyNowSubmitting}
+                  className="w-full py-4 px-6 bg-[#000202] hover:bg-[#7A5F3E] text-white text-xs uppercase tracking-[0.16em] font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  {buyNowSubmitting
+                    ? buyNowCopy.sending
+                    : `${buyNowCopy.confirmOrder} · ${formatPrice(price * quantity, sym)}`}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
 
       {lightboxOpen && (
         <div

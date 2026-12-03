@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/adminGuard";
 import { prisma } from "@/lib/prisma";
 import { getSiteSettings } from "@/lib/catalog";
+import { getDemoStore } from "@/lib/demo-store";
 import { AdminLayoutShell } from "@/components/admin/AdminLayoutShell";
 import { formatPrice } from "@/lib/types";
 import {
@@ -29,33 +30,116 @@ const STATUS_FR: Record<string, string> = {
 
 export default async function AdminOverviewPage() {
   const session = await requireAdmin();
-  const [
-    settings,
-    totalProducts,
-    activeProducts,
-    totalCategories,
-    recentOrders,
-    orderAgg,
-    newOrdersCount,
-    lowStockProducts,
-    subscribersCount,
-    tradeCount,
-  ] = await Promise.all([
-    getSiteSettings(true),
-    prisma.product.count(),
-    prisma.product.count({ where: { isActive: true } }),
-    prisma.category.count(),
-    prisma.whatsAppOrder.findMany({ orderBy: { createdAt: "desc" }, take: 6 }),
-    prisma.whatsAppOrder.aggregate({ _count: { id: true }, _sum: { total: true } }),
-    prisma.whatsAppOrder.count({ where: { status: "NEW" } }),
-    prisma.product.findMany({
-      where: { stock: { lte: 6 } },
-      orderBy: { stock: "asc" },
-      take: 5,
-    }),
-    prisma.newsletterSubscriber.count(),
-    prisma.tradeApplication.count(),
-  ]);
+  const settings = await getSiteSettings(true);
+
+  let totalProducts = 0;
+  let activeProducts = 0;
+  let totalCategories = 0;
+  let recentOrders: Array<{
+    id: string;
+    orderNumber: string;
+    status: string;
+    customerName: string | null;
+    customerCity: string | null;
+    total: number;
+    currencySymbol: string;
+    createdAt: Date;
+    itemCount: number;
+  }> = [];
+  let orderCount = 0;
+  let orderSum = 0;
+  let newOrdersCount = 0;
+  let lowStockProducts: Array<{
+    id: string;
+    name: string;
+    sku: string;
+    stock: number;
+  }> = [];
+  let subscribersCount = 0;
+  let tradeCount = 0;
+
+  let loadedFromDb = false;
+  if (process.env.DATABASE_URL) {
+    try {
+      const [
+        dbTotalProducts,
+        dbActiveProducts,
+        dbTotalCategories,
+        dbRecentOrders,
+        orderAgg,
+        dbNewOrdersCount,
+        dbLowStockProducts,
+        dbSubscribersCount,
+        dbTradeCount,
+      ] = await Promise.all([
+        prisma.product.count(),
+        prisma.product.count({ where: { isActive: true } }),
+        prisma.category.count(),
+        prisma.whatsAppOrder.findMany({ orderBy: { createdAt: "desc" }, take: 6 }),
+        prisma.whatsAppOrder.aggregate({ _count: { id: true }, _sum: { total: true } }),
+        prisma.whatsAppOrder.count({ where: { status: "NEW" } }),
+        prisma.product.findMany({
+          where: { stock: { lte: 6 } },
+          orderBy: { stock: "asc" },
+          take: 5,
+        }),
+        prisma.newsletterSubscriber.count(),
+        prisma.tradeApplication.count(),
+      ]);
+
+      totalProducts = dbTotalProducts;
+      activeProducts = dbActiveProducts;
+      totalCategories = dbTotalCategories;
+      recentOrders = dbRecentOrders.map((o) => ({
+        id: o.id,
+        orderNumber: o.orderNumber,
+        status: o.status,
+        customerName: o.customerName,
+        customerCity: o.customerCity,
+        total: o.total,
+        currencySymbol: o.currencySymbol,
+        createdAt: o.createdAt,
+        itemCount: JSON.parse(o.itemsJson || "[]").length,
+      }));
+      orderCount = orderAgg._count.id;
+      orderSum = orderAgg._sum.total || 0;
+      newOrdersCount = dbNewOrdersCount;
+      lowStockProducts = dbLowStockProducts;
+      subscribersCount = dbSubscribersCount;
+      tradeCount = dbTradeCount;
+      loadedFromDb = true;
+    } catch {
+      loadedFromDb = false;
+    }
+  }
+
+  if (!loadedFromDb) {
+    const demo = getDemoStore();
+    totalProducts = demo.products.length;
+    activeProducts = demo.products.filter((p) => p.isActive).length;
+    totalCategories = demo.categories.length;
+    recentOrders = demo.orders.slice(0, 6).map((o) => ({
+      id: o.id,
+      orderNumber: o.orderNumber,
+      status: o.status,
+      customerName: o.customerName || null,
+      customerCity: o.customerCity || null,
+      total: o.total,
+      currencySymbol: o.currencySymbol,
+      createdAt: new Date(o.createdAt),
+      itemCount: o.items.length,
+    }));
+    orderCount = demo.orders.length;
+    orderSum = demo.orders.reduce((sum, o) => sum + o.total, 0);
+    newOrdersCount = demo.orders.filter((o) => o.status === "NEW").length;
+    lowStockProducts = [...demo.products]
+      .filter((p) => p.stock <= 6)
+      .sort((a, b) => a.stock - b.stock)
+      .slice(0, 5)
+      .map((p) => ({ id: p.id, name: p.name, sku: p.sku, stock: p.stock }));
+    subscribersCount = 18;
+    tradeCount = 4;
+  }
 
   const sym = settings.currencySymbol || "MAD";
 
@@ -113,7 +197,7 @@ export default async function AdminOverviewPage() {
               </div>
             </div>
             <p className="font-editorial text-4xl font-semibold text-[#161412]">
-              {orderAgg._count.id}
+              {orderCount}
             </p>
             <p className="text-xs text-[#156E3F] font-medium mt-1">
               {newOrdersCount} en attente de réponse
@@ -130,7 +214,7 @@ export default async function AdminOverviewPage() {
               </div>
             </div>
             <p className="font-editorial text-3xl sm:text-4xl font-semibold text-[#161412]">
-              {formatPrice(orderAgg._sum.total || 0, sym)}
+              {formatPrice(orderSum, sym)}
             </p>
             <p className="text-xs text-[#6E6860] mt-1">Valeur cumulée des demandes</p>
           </div>
@@ -173,9 +257,7 @@ export default async function AdminOverviewPage() {
                   Aucune commande WhatsApp pour l&apos;instant. Chaque panier envoyé par un client apparaîtra ici.
                 </div>
               ) : (
-                recentOrders.map((order) => {
-                  const items = JSON.parse(order.itemsJson || "[]");
-                  return (
+                recentOrders.map((order) => (
                     <div
                       key={order.id}
                       className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#FAF8F5] transition-colors"
@@ -200,7 +282,7 @@ export default async function AdminOverviewPage() {
                         <p className="text-sm font-medium text-[#161412] mt-1">
                           {order.customerName || "Client Invité"}{" "}
                           <span className="text-xs text-[#6E6860] font-normal">
-                            · {items.length} {items.length <= 1 ? "article" : "articles"}
+                            · {order.itemCount} {order.itemCount <= 1 ? "article" : "articles"}
                             {order.customerCity ? ` · ${order.customerCity}` : ""}
                           </span>
                         </p>
@@ -214,8 +296,7 @@ export default async function AdminOverviewPage() {
                         </p>
                       </div>
                     </div>
-                  );
-                })
+                  ))
               )}
             </div>
           </div>

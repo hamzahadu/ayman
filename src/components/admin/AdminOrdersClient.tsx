@@ -8,6 +8,7 @@ import {
   Phone,
   Check,
   ExternalLink,
+  Banknote,
 } from "lucide-react";
 import { WhatsAppOrderDTO, formatPrice } from "@/lib/types";
 import { buildWhatsAppUrl, sanitizePhoneNumber } from "@/lib/whatsapp";
@@ -127,10 +128,15 @@ export function AdminOrdersClient({ initialOrders }: { initialOrders: WhatsAppOr
         ) : (
           filtered.map((order) => {
             const expanded = expandedId === order.id;
+            const isCOD =
+              order.paymentMethod === "CASH_ON_DELIVERY" ||
+              order.whatsappMessage?.includes("Paiement à la livraison") ||
+              order.whatsappMessage?.includes("Cash on Delivery") ||
+              order.whatsappMessage?.includes("الدفع عند الاستلام");
             const replyUrl = order.customerPhone
               ? buildWhatsAppUrl(
                   sanitizePhoneNumber(order.customerPhone),
-                  `Bonjour ${order.customerName || ""}, ici Ayman de EPIC Maroc suite à votre commande ${order.orderNumber}. Je suis à votre disposition pour confirmer la disponibilité et la livraison.`
+                  `Bonjour ${order.customerName || ""}, ici Ayman de NOOR Maroc suite à votre commande ${order.orderNumber}. Je suis à votre disposition pour confirmer la disponibilité et la livraison.`
                 )
               : null;
 
@@ -161,6 +167,25 @@ export function AdminOrdersClient({ initialOrders }: { initialOrders: WhatsAppOr
                           }`}
                         >
                           {STATUS_LABEL[order.status] || order.status}
+                        </span>
+                        <span
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border ${
+                            isCOD
+                              ? "bg-[#141414] text-white border-[#141414]"
+                              : "bg-[#1F8E54]/10 text-[#156E3F] border-[#1F8E54]/30"
+                          }`}
+                        >
+                          {isCOD ? (
+                            <>
+                              <Banknote className="w-3 h-3" />
+                              <span>Paiement à la livraison</span>
+                            </>
+                          ) : (
+                            <>
+                              <WhatsAppIcon className="w-3 h-3" />
+                              <span>WhatsApp</span>
+                            </>
+                          )}
                         </span>
                         <span className="text-xs text-[#6E6860]">
                           {new Date(order.createdAt).toLocaleString("fr-FR")}
@@ -193,9 +218,20 @@ export function AdminOrdersClient({ initialOrders }: { initialOrders: WhatsAppOr
                         {formatPrice(order.total, order.currencySymbol)}
                       </p>
                       <p className="text-[10px] uppercase tracking-wider text-[#6E6860]">
-                        WhatsApp Conciergerie
+                        {isCOD ? "Paiement à la livraison" : "WhatsApp Conciergerie"}
                       </p>
                     </div>
+
+                    {(order.status === "NEW" || order.status === "CONTACTED") && (
+                      <button
+                        type="button"
+                        onClick={() => handleStatusChange(order.id, "CONFIRMED")}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                        <span>Confirmer</span>
+                      </button>
+                    )}
 
                     <select
                       value={order.status}
