@@ -76,8 +76,8 @@ export default async function RootLayout({
 
   return (
     <html
-      lang={settings.defaultLanguage || "en"}
-      dir={settings.defaultLanguage === "ar" ? "rtl" : "ltr"}
+      lang={settings.defaultLanguage || "fr"}
+      dir="ltr"
       className={`${dmSerif.variable} ${dmSans.variable} ${cairo.variable}`}
     >
       <head>

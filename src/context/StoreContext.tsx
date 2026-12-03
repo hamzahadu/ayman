@@ -75,7 +75,7 @@ export function StoreProvider({
   const applyLocaleToDocument = useCallback((next: Locale) => {
     if (typeof document !== "undefined") {
       document.documentElement.lang = next;
-      document.documentElement.dir = isRTL(next) ? "rtl" : "ltr";
+      document.documentElement.dir = "ltr";
     }
   }, []);
 

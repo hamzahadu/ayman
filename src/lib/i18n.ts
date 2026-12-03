@@ -2,12 +2,12 @@ export type Locale = "fr" | "ar" | "en";
 
 export const SUPPORTED_LOCALES: Array<{ code: Locale; label: string; native: string; dir: "ltr" | "rtl" }> = [
   { code: "fr", label: "Français", native: "FR", dir: "ltr" },
-  { code: "ar", label: "العربية", native: "عربي", dir: "rtl" },
+  { code: "ar", label: "العربية", native: "عربي", dir: "ltr" },
   { code: "en", label: "English", native: "EN", dir: "ltr" },
 ];
 
-export function isRTL(locale: Locale): boolean {
-  return locale === "ar";
+export function isRTL(_locale: Locale): boolean {
+  return false;
 }
 
 export interface LocalizedText {
