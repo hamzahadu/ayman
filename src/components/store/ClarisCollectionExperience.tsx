@@ -1036,8 +1036,8 @@ export function ClarisCollectionExperience({
             </motion.p>
           </div>
 
-          {/* Animated Categories Grid (Images + Text + Active LayoutId Indicator) */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-4 sm:gap-5">
+          {/* Animated Categories Strip: Single-line Horizontal Scroll on Mobile, 7-Col Grid on Desktop */}
+          <div className="flex flex-nowrap overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar -mx-5 px-5 pb-4 gap-3.5 sm:gap-4 lg:grid lg:grid-cols-7 lg:gap-5 lg:mx-0 lg:px-0 lg:pb-0 lg:overflow-visible">
             {/* "All Mirrors" Card */}
             <motion.button
               type="button"
@@ -1048,7 +1048,7 @@ export function ClarisCollectionExperience({
               whileHover={{ y: -5 }}
               whileTap={{ scale: 0.985 }}
               onClick={() => handleCategoryClick("all")}
-              className={`group relative text-start flex flex-col overflow-hidden bg-[#f4f3f0] transition-shadow duration-300 cursor-pointer ${
+              className={`shrink-0 w-[172px] sm:w-[210px] lg:w-auto snap-start group relative text-start flex flex-col overflow-hidden bg-[#f4f3f0] transition-shadow duration-300 cursor-pointer ${
                 selectedCategorySlug === "all"
                   ? "shadow-[0_18px_40px_-14px_rgba(0,0,0,0.18)] ring-1 ring-[#000202]"
                   : "hover:shadow-[0_14px_30px_-14px_rgba(0,0,0,0.12)]"
@@ -1111,7 +1111,7 @@ export function ClarisCollectionExperience({
                   whileHover={{ y: -5 }}
                   whileTap={{ scale: 0.985 }}
                   onClick={() => handleCategoryClick(cat.slug)}
-                  className={`group relative text-start flex flex-col overflow-hidden bg-[#f4f3f0] transition-shadow duration-300 cursor-pointer ${
+                  className={`shrink-0 w-[172px] sm:w-[210px] lg:w-auto snap-start group relative text-start flex flex-col overflow-hidden bg-[#f4f3f0] transition-shadow duration-300 cursor-pointer ${
                     isSelected
                       ? "shadow-[0_18px_40px_-14px_rgba(0,0,0,0.18)] ring-1 ring-[#000202]"
                       : "hover:shadow-[0_14px_30px_-14px_rgba(0,0,0,0.12)]"

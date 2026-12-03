@@ -3,7 +3,7 @@
 import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ShoppingCart } from "lucide-react";
+import { ChevronLeft, ChevronRight, ShoppingCart } from "lucide-react";
 import { ProductDTO, ProductVariantDTO, formatPrice } from "@/lib/types";
 import { useStore } from "@/context/StoreContext";
 import { pickLocalized } from "@/lib/i18n";
@@ -21,6 +21,8 @@ export function ProductCard({
 }) {
   const { settings, locale, addToCart } = useStore();
   const mediaRef = useRef<HTMLAnchorElement>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const didSwipeRef = useRef<boolean>(false);
 
   const [selectedVariant, setSelectedVariant] = useState<ProductVariantDTO | null>(null);
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
@@ -71,6 +73,38 @@ export function ProductCard({
 
   const handleMouseLeave = () => {
     if (selectedIndex !== 0) setSelectedIndex(0);
+  };
+
+  // Native mobile touch swipe left/right to change photos on phone
+  const handleTouchStart = (e: React.TouchEvent<HTMLAnchorElement>) => {
+    if (gallery.length <= 1) return;
+    const t = e.touches[0];
+    touchStartRef.current = { x: t.clientX, y: t.clientY };
+    didSwipeRef.current = false;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLAnchorElement>) => {
+    if (!touchStartRef.current || gallery.length <= 1) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touchStartRef.current.x;
+    const dy = t.clientY - touchStartRef.current.y;
+    touchStartRef.current = null;
+
+    if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) {
+      didSwipeRef.current = true;
+      if (dx < 0) {
+        setSelectedIndex((prev) => (prev + 1) % gallery.length);
+      } else {
+        setSelectedIndex((prev) => (prev - 1 + gallery.length) % gallery.length);
+      }
+    }
+  };
+
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (didSwipeRef.current) {
+      e.preventDefault();
+      didSwipeRef.current = false;
+    }
   };
 
   const prices = useMemo(() => {
@@ -176,27 +210,61 @@ export function ProductCard({
       }}
       className="claris-card group relative"
     >
-      {/* Square 1:1 Media with Lead-Overlay Crossfade + SecondaryMedia Scrub */}
+      {/* Square 1:1 Media with Desktop Scrub + Mobile Touch Swipe & Tap Controls */}
       <div className="claris-card-media">
         <Link
           ref={mediaRef}
           href={`/product/${product.slug}`}
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
-          className="block w-full h-full relative"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          onClick={handleLinkClick}
+          className="block w-full h-full relative touch-pan-y"
         >
           {gallery.map((src, i) => (
             <img
               key={src + i}
               src={src}
               alt={displayName}
+              draggable={false}
               loading={index < 4 && i === 0 ? "eager" : "lazy"}
-              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ease-out ${
+              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ease-out select-none ${
                 activeSlide === i ? "opacity-100 z-[2]" : "opacity-0 z-[1]"
               }`}
             />
           ))}
         </Link>
+
+        {/* Mobile Prev / Next Tap Arrows (visible on touch / < md screens) */}
+        {gallery.length > 1 && (
+          <>
+            <button
+              type="button"
+              aria-label="Previous image"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setSelectedIndex((prev) => (prev - 1 + gallery.length) % gallery.length);
+              }}
+              className="md:hidden absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-black/35 backdrop-blur-[2px] text-white flex items-center justify-center active:scale-95 transition-transform"
+            >
+              <ChevronLeft className="w-4 h-4" strokeWidth={1.8} />
+            </button>
+            <button
+              type="button"
+              aria-label="Next image"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setSelectedIndex((prev) => (prev + 1) % gallery.length);
+              }}
+              className="md:hidden absolute right-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-black/35 backdrop-blur-[2px] text-white flex items-center justify-center active:scale-95 transition-transform"
+            >
+              <ChevronRight className="w-4 h-4" strokeWidth={1.8} />
+            </button>
+          </>
+        )}
 
         {/* Subtle Top-Right Quick Action on Hover */}
         <div className="absolute top-3 end-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
@@ -226,9 +294,9 @@ export function ProductCard({
           )}
         </div>
 
-        {/* Exact Claris Flickity Page Dots */}
-        {gallery.length > 2 && (
-          <div className="absolute bottom-[14px] left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-[6px]">
+        {/* Exact Claris Flickity Page Dots (with generous mobile tap hit area) */}
+        {gallery.length > 1 && (
+          <div className="absolute bottom-[10px] left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-[2px] md:gap-[6px]">
             {gallery.map((_, dotI) => {
               const isSelected = activeSlide === dotI;
               return (
@@ -241,13 +309,17 @@ export function ProductCard({
                     e.stopPropagation();
                     setSelectedIndex(dotI);
                   }}
-                  className="w-[5px] h-[5px] rounded-full cursor-pointer transition-all duration-200"
-                  style={{
-                    background: isSelected ? "#ffffff" : "rgba(255,255,255,0.55)",
-                    transform: isSelected ? "scale(1.4)" : "scale(1)",
-                    boxShadow: "0 1px 2px rgba(0,0,0,0.25)",
-                  }}
-                />
+                  className="p-2 -m-1 md:p-0 md:m-0 flex items-center justify-center cursor-pointer"
+                >
+                  <span
+                    className="block w-[6px] h-[6px] md:w-[5px] md:h-[5px] rounded-full transition-all duration-200"
+                    style={{
+                      background: isSelected ? "#ffffff" : "rgba(255,255,255,0.55)",
+                      transform: isSelected ? "scale(1.4)" : "scale(1)",
+                      boxShadow: "0 1px 2px rgba(0,0,0,0.25)",
+                    }}
+                  />
+                </button>
               );
             })}
           </div>
