@@ -944,29 +944,23 @@ export function ClarisCollectionExperience({
   return (
     <div className="bg-white text-[#000202]">
       {/* =====================================================================
-          1. EXACT CLARIS FULL-BLEED LED MIRROR HERO (Sized so Categories show underneath)
+          1. LUXURY VIDEO HERO (Auto-playing muted background video on entry)
          ===================================================================== */}
       <section className="relative w-full h-[50vh] min-h-[340px] max-h-[460px] md:h-[60vh] md:min-h-[440px] md:max-h-[580px] flex items-end overflow-hidden bg-[#0c0a07]">
-        <motion.img
-          initial={{ scale: 1.03, opacity: 0.85 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.9, ease: [0.22, 0.61, 0.36, 1] }}
-          src={
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          poster={
             activeCategoryObj?.heroImage ||
-            "https://www.clariscompany.com/cdn/shop/files/claris-evolution-bathroom-hero.webp?v=1779979454&width=2400"
+            "/images/hero-poster.jpg"
           }
-          alt={activeCategoryObj ? getCatName(activeCategoryObj) : t.heroTitle}
-          className="hidden md:block absolute inset-0 w-full h-full object-cover object-center"
-        />
-
-        <img
-          src={
-            activeCategoryObj?.heroImage ||
-            "https://www.clariscompany.com/cdn/shop/files/evolution-bathroom-portrait.webp?v=1779304294&width=1400"
-          }
-          alt={activeCategoryObj ? getCatName(activeCategoryObj) : t.heroTitle}
-          className="block md:hidden absolute inset-0 w-full h-full object-cover object-center"
-        />
+          className="absolute inset-0 w-full h-full object-cover object-center"
+        >
+          <source src="/videos/hero-luxury.mp4" type="video/mp4" />
+        </video>
 
         <div
           className="hidden md:block absolute inset-0 pointer-events-none z-[1]"
