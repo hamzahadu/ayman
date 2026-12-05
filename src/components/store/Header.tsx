@@ -95,7 +95,7 @@ export function Header() {
   return (
     <>
       <header
-        className={`sticky top-0 z-40 w-full bg-[#000000] text-white border-b border-white/[0.08] transition-[padding] duration-500 ease-[cubic-bezier(0.6,0,0.4,1)] ${
+        className={`sticky top-0 z-40 w-full th-header text-white border-b border-white/[0.08] transition-[padding] duration-500 ease-[cubic-bezier(0.6,0,0.4,1)] ${
           scrolled ? "py-3" : "py-4 sm:py-5"
         }`}
       >
@@ -168,7 +168,7 @@ export function Header() {
                     onClick={() => setLocale(lang.code)}
                     className={`px-2 sm:px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-medium tracking-[0.12em] uppercase transition-all duration-300 cursor-pointer ${
                       isActive
-                        ? "bg-white text-[#000000]"
+                        ? "bg-white th-text"
                         : "text-white/65 hover:text-white"
                     }`}
                   >
@@ -208,7 +208,7 @@ export function Header() {
                 />
               </svg>
               {itemCount > 0 && (
-                <span className="absolute top-0.5 right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-white text-[#000202] text-[10px] font-bold flex items-center justify-center leading-none">
+                <span className="absolute top-0.5 right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-white th-text text-[10px] font-bold flex items-center justify-center leading-none">
                   {itemCount}
                 </span>
               )}
@@ -233,7 +233,7 @@ export function Header() {
               animate={{ x: 0 }}
               exit={{ x: locale === "ar" ? "100%" : "-100%" }}
               transition={{ duration: 0.4, ease: [0.3, 1, 0.3, 1] }}
-              className="fixed inset-y-0 start-0 z-50 w-[84vw] max-w-sm bg-white text-[#000202] flex flex-col shadow-2xl"
+              className="fixed inset-y-0 start-0 z-50 w-[84vw] max-w-sm th-surface th-text flex flex-col shadow-2xl"
             >
               <div className="px-6 py-5 border-b border-black/10 flex items-center justify-between">
                 <span className="font-editorial text-2xl tracking-[0.18em] uppercase">
@@ -254,7 +254,7 @@ export function Header() {
                     key={link.href}
                     href={link.href}
                     onClick={() => setDrawerOpen(false)}
-                    className="block font-editorial text-3xl text-[#000202] hover:opacity-65 transition-opacity"
+                    className="block font-editorial text-3xl th-text hover:opacity-65 transition-opacity"
                   >
                     {link.label}
                   </Link>
@@ -264,7 +264,7 @@ export function Header() {
                   <Link
                     href="/admin"
                     onClick={() => setDrawerOpen(false)}
-                    className="text-xs uppercase tracking-[0.16em] text-[#7A5F3E] font-medium"
+                    className="text-xs uppercase tracking-[0.16em] th-accent font-medium"
                   >
                     {navLabels.admin}
                   </Link>
@@ -277,7 +277,7 @@ export function Header() {
                         onClick={() => setLocale(l.code)}
                         className={`px-2.5 py-1 rounded-full text-xs uppercase tracking-[0.12em] cursor-pointer ${
                           locale === l.code
-                            ? "bg-[#000202] text-white font-semibold"
+                            ? "th-btn font-semibold"
                             : "text-black/50 hover:text-black"
                         }`}
                       >

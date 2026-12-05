@@ -126,7 +126,7 @@ export async function getSiteSettings(includeAdmin = false): Promise<SiteSetting
     pinterestUrl: settings.pinterestUrl,
     facebookUrl: settings.facebookUrl,
     tiktokUrl: settings.tiktokUrl,
-    themePreset: settings.themePreset || "zellige-gallery-2026",
+    themePreset: settings.themePreset || "noor-midnight-gold",
     themeColors: parseThemeColors(settings.themeColorsJson, settings.themePreset),
     sections: validSections,
     content: mergedContent,

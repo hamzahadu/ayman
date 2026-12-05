@@ -23,11 +23,39 @@ export interface ThemePreset {
 
 export const THEME_PRESETS: ThemePreset[] = [
   {
+    id: "noor-midnight-gold",
+    name: {
+      fr: "Noor Minuit & Or (Défaut)",
+      en: "Noor Midnight & Gold (Default)",
+      ar: "نور منتصف الليل والذهب (الافتراضي)",
+    },
+    description: {
+      fr: "Bleu nuit profond, or lumineux et blanc pur",
+      en: "Deep midnight navy, luminous gold and crisp white",
+      ar: "أزرق ليلي عميق، ذهب مشرق وأبيض نقي",
+    },
+    colors: {
+      bg: "#FFFFFF",
+      surface: "#FFFFFF",
+      muted: "#F2F5FA",
+      border: "#E2E8F0",
+      text: "#0F1E38",
+      textMuted: "#5A6882",
+      accent: "#DDA84D",
+      accentText: "#0D1B36",
+      buttonBg: "#DDA84D",
+      buttonText: "#0D1B36",
+      headerBg: "#0D1B36",
+      footerBg: "#0D1B36",
+      footerText: "#FFFFFF",
+    },
+  },
+  {
     id: "zellige-gallery-2026",
     name: {
-      fr: "Zellige Architectural 2026 (Défaut)",
-      en: "Architectural Zellige 2026 (Default)",
-      ar: "الزليج المعماري 2026 (الافتراضي)",
+      fr: "Zellige Architectural 2026",
+      en: "Architectural Zellige 2026",
+      ar: "الزليج المعماري 2026",
     },
     description: {
       fr: "Blanc galerie pur, lignes Zellige dorées & contraste noir architectural",
@@ -199,7 +227,7 @@ export function getPresetById(id: string): ThemePreset {
 }
 
 export function parseThemeColors(raw?: string | null, presetId?: string): ThemeColors {
-  const base = getPresetById(presetId || "zellige-gallery-2026").colors;
+  const base = getPresetById(presetId || "noor-midnight-gold").colors;
   if (!raw) return base;
   try {
     const parsed = JSON.parse(raw);

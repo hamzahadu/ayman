@@ -107,7 +107,7 @@ model SiteSettings {
   pinterestUrl          String   @default("https://pinterest.com")
   facebookUrl           String   @default("https://facebook.com")
   tiktokUrl             String   @default("https://tiktok.com")
-  themePreset           String   @default("zellige-gallery-2026")
+  themePreset           String   @default("noor-midnight-gold")
   themeColorsJson       String   @default("{}")
   sectionsJson          String   @default("[]")
   contentJson           String   @default("{}")

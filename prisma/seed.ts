@@ -3657,7 +3657,7 @@ async function main() {
       pinterestUrl: "https://pinterest.com",
       facebookUrl: "https://facebook.com",
       tiktokUrl: "https://tiktok.com",
-      themePreset: "zellige-gallery-2026",
+      themePreset: "noor-midnight-gold",
       themeColorsJson: JSON.stringify(DEFAULT_THEME_COLORS),
       sectionsJson: JSON.stringify(DEFAULT_HOMEPAGE_SECTIONS),
       contentJson: JSON.stringify(DEFAULT_SITE_CONTENT),

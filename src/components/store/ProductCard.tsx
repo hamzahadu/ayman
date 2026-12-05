@@ -332,7 +332,7 @@ export function ProductCard({
       <div
         className={`${
           compact ? "p-3 sm:p-[20px]" : "p-[20px]"
-        } flex flex-col items-stretch text-start bg-[#f4f3f0] grow`}
+        } flex flex-col items-stretch text-start th-muted grow`}
       >
         {/* Vendor Row */}
         <div className="w-full mb-[4px] sm:mb-[6px]">
@@ -357,7 +357,7 @@ export function ProductCard({
           <p className="m-0 p-0 flex-1 min-w-0 leading-[1.15]">
             <Link
               href={`/product/${product.slug}`}
-              className={`reversed-link inline-block font-editorial font-normal leading-[1.1] tracking-[0.02em] uppercase text-[#101820] ${
+              className={`reversed-link inline-block font-editorial font-normal leading-[1.1] tracking-[0.02em] uppercase th-text ${
                 compact
                   ? "text-[15px] sm:text-[clamp(18px,1.4vw,22px)]"
                   : "text-[clamp(18px,1.4vw,22px)]"
@@ -378,7 +378,7 @@ export function ProductCard({
               </button>
             ) : (
               <span
-                className={`inline-flex items-baseline rounded-[4px] bg-[#000202] text-white font-semibold leading-none tracking-[0.02em] whitespace-nowrap shadow-[0_2px_6px_rgba(0,0,0,0.12)] ${
+                className={`inline-flex items-baseline rounded-[4px] th-btn font-semibold leading-none tracking-[0.02em] whitespace-nowrap shadow-[0_2px_6px_rgba(0,0,0,0.12)] ${
                   compact
                     ? "px-2 py-1 text-[11.5px] sm:px-2.5 sm:py-1 sm:text-[14px]"
                     : "px-2.5 py-1 text-[13.5px] sm:text-[14px]"

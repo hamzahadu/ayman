@@ -35,7 +35,7 @@ export const DEMO_SETTINGS: SiteSettingsDTO = {
   pinterestUrl: "https://pinterest.com",
   facebookUrl: "https://facebook.com",
   tiktokUrl: "https://tiktok.com",
-  themePreset: "zellige-gallery-2026",
+  themePreset: "noor-midnight-gold",
   themeColors: DEFAULT_THEME_COLORS,
   sections: DEFAULT_HOMEPAGE_SECTIONS,
   content: DEFAULT_SITE_CONTENT,
